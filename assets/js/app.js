@@ -3,7 +3,7 @@ import { categories, today, originNames } from './data.js'
 import { icon } from './icons.js'
 import { alternatives, duplicateTransaction, evidenceMatches, loanSchedule, monthDate, passport, project, suggest, VERSION } from './finance.js'
 import { action, dateText, details, esc, field, form, link, money, note, numeric, stats, table } from './ui.js'
-import { home, journey, journeyRoute } from '../../pages/home.js'
+import { home } from '../../pages/home.js'
 import { finances, transactionFields } from '../../pages/finances.js'
 import { planning } from '../../pages/planning.js'
 import { creditPage } from '../../pages/credit.js'
@@ -15,6 +15,17 @@ const nav = [
   ['inicio','Início','home'],['aprendizado','Missões','book'],['financas','Finanças','wallet'],['planejamento','Planejamento','target'],
   ['credito','Meu crédito','credit'],['direitos','Meus direitos','shield'],['configuracoes','Configurações','settings']
 ]
+const journey = [
+  ['Conferir o caixa','financas'],
+  ['Separar os gastos da casa','financas/casa'],
+  ['Definir um objetivo','planejamento/objetivo'],
+  ['Testar um imprevisto','planejamento/cenarios'],
+  ['Comparar como financiar o objetivo','credito/comparar'],
+  ['Simular parcelas','credito/linhas'],
+  ['Revisar documentos','credito/preparacao'],
+  ['Conferir vencimentos','planejamento/calendario']
+]
+const journeyRoute=step=>`${journey[step][1]}?etapa=${step+1}`
 const routes = new Set(nav.map(([id])=>id).concat(
   ['financas/movimentacoes','financas/casa','financas/conciliacao','planejamento/objetivo','planejamento/cenarios','planejamento/precos','planejamento/calendario','planejamento/contingencia','credito/comparar','credito/linhas','credito/preparacao','credito/passaporte','credito/dividas','credito/acompanhamento','direitos/atendimento','direitos/orientacoes','direitos/beneficio',...missions.map(mission=>`aprendizado/${mission.id}`)]
 ))
@@ -45,7 +56,7 @@ function routeFromHash() {
 function inJourney() {
   const [,query]=location.hash.split('?')
   const {step,done}=state.journey
-  return !done && route===journey[step][2] && new URLSearchParams(query).get('etapa')===String(step+1)
+  return !done && route===journey[step][1] && new URLSearchParams(query).get('etapa')===String(step+1)
 }
 const go=id=>{location.hash=id}
 function preferenceTheme() {
@@ -83,7 +94,7 @@ function render({focus=false,keep=false}={}) {
   const focused=keep && document.activeElement
   const activeForm=focused && main.contains(focused) ? focused.closest('form[data-form]') : null
   const controlIndex=activeForm ? [...activeForm.elements].indexOf(focused) : -1
-  const pages={inicio:()=>home(state,prefs,nav.slice(1)),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state,route),aprendizado:()=>learningPage(state,route,prefs.reduced),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
+  const pages={inicio:()=>home(state,prefs,nav.slice(1)),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state,route),aprendizado:()=>learningPage(state,route,prefs),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
   const activeJourney=inJourney()
   main.innerHTML=pages[current]()+(activeJourney?journeyActions():'')
   const heading=main.querySelector('h1')
@@ -169,12 +180,12 @@ function journeyActions() {
 function journeyEntry() {
   const {step,done}=state.journey
   if(done) return route==='planejamento' ? `<div class="journey-entry no-print">${action('Revisar etapas','journey','text','book')}</div>` : ''
-  const [label,,destination]=journey[step]
+  const [label,destination]=journey[step]
   if(route!==destination && route!==destination.split('/')[0]) return ''
-  return `<div class="journey-entry no-print"><span>Próxima tarefa</span>${link(label,journeyRoute(step),'text','arrow')}</div>`
+  return `<div class="journey-entry no-print"><span>Roteiro financeiro</span>${link(label,journeyRoute(step),'text','arrow')}</div>`
 }
 function journeyDialog() {
-  show('Etapas da jornada',`<ol>${journey.map(([label,,destination])=>`<li><a href="#${destination}" data-close-dialog>${label}</a></li>`).join('')}</ol>`)
+  show('Etapas da jornada',`<ol>${journey.map(([label,destination])=>`<li><a href="#${destination}" data-close-dialog>${label}</a></li>`).join('')}</ol>`)
 }
 function actionDialog(id,label,body,confirmLabel='Confirmar') {
   show(label,`${body}<div class="action-row">${action('Voltar','close-modal')}${action(confirmLabel,id,'primary')}</div>`)
@@ -243,7 +254,7 @@ const handlers = {
       button.disabled=false
       throw error
     }
-    if(route===journey[previous.step][2] && button.isConnected) go(done?'inicio':journeyRoute(step))
+    if(route===journey[previous.step][1] && button.isConnected) go(done?'inicio':journeyRoute(step))
     announce(done?'Jornada concluída.':'Etapa concluída.')
   },
   'mission-complete':async(id,button)=>{

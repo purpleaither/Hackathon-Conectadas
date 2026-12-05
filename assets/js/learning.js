@@ -10,6 +10,7 @@ export const missions = [
     id:'separar-gastos',
     title:'Separar um gasto misto',
     skill:'Identificar o que é da casa e o que é do negócio.',
+    tool:['financas/casa','Ver caixa da casa e do negócio'],
     situation:'Uma compra de R$ 120 inclui R$ 90 de tecido para o ateliê e R$ 30 de compras para casa.',
     question:'Como você registraria essa compra?',
     options:{split:'R$ 90 no negócio e R$ 30 na casa',business:'Tudo no negócio',home:'Tudo na casa'},
@@ -25,6 +26,7 @@ export const missions = [
     id:'plano-b',
     title:'Criar um plano B',
     skill:'Entender como uma escolha afeta os dois caixas.',
+    tool:['planejamento/cenarios','Simular imprevistos'],
     situation:'As vendas caíram. Se mantiver a compra da máquina, faltam R$ 100 no negócio e R$ 50 na casa. A máquina custa R$ 500 e há R$ 300 de reserva na casa.',
     question:'Qual ação você quer testar primeiro?',
     options:{delay:'Adiar a compra da máquina',cut:'Cortar R$ 200 em gastos do negócio',reserve:'Usar R$ 150 da reserva da casa'},
@@ -44,6 +46,7 @@ export const missions = [
     id:'comparar-pagamento',
     title:'Comparar formas de pagar',
     skill:'Distinguir o valor emprestado do custo de pagar as parcelas.',
+    tool:['credito/comparar','Comparar opções em Meu crédito'],
     situation:'O equipamento custa R$ 1.200. Você tem R$ 400 para investir e pode guardar R$ 200 por mês. A simulação de empréstimo usa juros de 2% ao mês por quatro meses, com tarifas zeradas.',
     question:'Qual opção você quer comparar?',
     options:{save:'Guardar o restante',partial:'Usar R$ 400 e pedir o restante',full:'Simular o valor todo em parcelas'},
@@ -61,3 +64,8 @@ export const missions = [
     }
   }
 ]
+
+export function suggestedMission(progress={}) {
+  return missions.find(({id})=>!progress[id]?.completed && progress[id]?.choice)
+    ?? missions.find(({id})=>!progress[id]?.completed)
+}

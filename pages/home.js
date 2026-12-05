@@ -1,62 +1,29 @@
-import { today, offset } from '../assets/js/data.js'
-import { summarize, calendarEntries } from '../assets/js/finance.js'
-import { money, esc, action, details, link, shortDate, title } from '../assets/js/ui.js'
-import { goalProgress } from './planning.js'
-
-export const journey = [
-  ['Conferir o caixa','Veja quanto há no negócio e o que ainda falta receber.','financas'],
-  ['Separar os gastos da casa','Veja quanto a casa precisa tirar do negócio.','financas/casa'],
-  ['Definir um objetivo','Confira o custo e quanto já guardou.','planejamento/objetivo'],
-  ['Testar um imprevisto','Veja o que acontece com o saldo se as vendas caírem.','planejamento/cenarios'],
-  ['Comparar como financiar o objetivo','Veja quanto pode cobrir com recursos próprios.','credito/comparar'],
-  ['Simular parcelas','Confira quanto pagaria por mês e no total.','credito/linhas'],
-  ['Revisar documentos','Confira o que já preparou e o que ainda falta.','credito/preparacao'],
-  ['Conferir vencimentos','Veja o que está registrado para pagar ou receber.','planejamento/calendario']
-]
-
-export const journeyRoute = step => `${journey[step][2]}?etapa=${step+1}`
+import { suggestedMission } from '../assets/js/learning.js'
+import { action, link, title } from '../assets/js/ui.js'
+import { cashOverview, goalOverview } from './overview.js'
 
 export function home(state, prefs, areas) {
-  const {cash}=summarize(state)
-  const {goal}=state
-  const date=today()
-  const upcoming=calendarEntries(state,date,offset(30,date))
-  const overdue=upcoming.find(entry=>entry.dueDate<date)
-  const next=overdue ?? upcoming[0]
-  const {step,done}=state.journey
-  const [taskLabel,taskDescription,destination]=journey[step]
-  const taskArea=areas.find(([id])=>id===destination.split('/')[0])[1]
+  const progress=state.learning ?? {}
+  const mission=suggestedMission(progress)
+  const started=mission && progress[mission.id]?.choice
 
   return `${title('Início')}
   <div class="home-grid">
     <section class="card home-task">
-      ${done ? '<h2>Jornada concluída</h2>' : `
-        <p class="home-task-label">Próxima tarefa em ${taskArea}</p>
-        <h2>${taskLabel}</h2>
-        ${prefs.simple ? '' : `<p class="home-task-description">${taskDescription}</p>`}`}
+      ${mission ? `
+        <p class="home-task-label">${started ? 'Missão em andamento' : 'Missão sugerida'}</p>
+        <h2>${mission.title}</h2>
+        ${prefs.simple ? '' : `<p class="home-task-description">${mission.skill}</p>`}` :
+        '<h2>Todas as missões concluídas</h2>'}
       <div class="home-task-actions">
-        ${done ? action('Revisar etapas','journey','primary') : link('Continuar jornada',journeyRoute(step),'primary','arrow')}
+        ${mission ? link(started ? 'Continuar missão' : 'Começar missão',`aprendizado/${mission.id}`,'primary','arrow') :
+          link('Ver missões','aprendizado','primary','book')}
         ${action('Registrar venda','new-sale','secondary','plus')}
       </div>
     </section>
 
-    <section class="card home-goal">
-      <h2>Seu objetivo</h2>
-      <h3 class="home-goal-name">${esc(goal.name)}</h3>
-      ${goalProgress(goal)}
-      ${link('Ver objetivo','planejamento/objetivo','text','target')}
-    </section>
-
-    <div class="home-extras">
-      ${overdue ? `<a class="home-overdue" href="#planejamento/calendario">Ver vencimento em atraso</a>` : ''}
-      ${details('Ver caixa e vencimentos',`<dl class="home-summary">
-        <div><dt>Saldo em caixa do negócio</dt><dd>${money(cash)}</dd><dd><a class="text-action" href="#financas">Ver finanças</a></dd></div>
-        <div><dt>${overdue ? 'Vencimento em atraso' : 'Próximo vencimento'}</dt>
-          ${next ? `<dd>${esc(next.label)}</dd><dd>${shortDate(next.dueDate)} · ${next.amount>0 ? 'A receber' : 'A pagar'} · ${money(Math.abs(next.amount))}</dd>` : '<dd>Sem compromissos nos próximos 30 dias</dd>'}
-          <dd><a class="text-action" href="#planejamento/calendario">Ver calendário</a></dd>
-        </div>
-      </dl>`)}
-    </div>
+    ${goalOverview(state.goal)}
+    <div class="home-extras">${cashOverview(state)}</div>
 
     <nav class="home-areas" aria-labelledby="home-areas-heading">
       <h2 id="home-areas-heading">Áreas do app</h2>
