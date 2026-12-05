@@ -14,7 +14,7 @@ test('painel e áreas principais sem violações axe detectadas',async({page})=>
 })
 test('registro revisado, importação idempotente e PDF',async({page})=>{
   await page.goto('/')
-  await page.getByRole('navigation',{name:'Áreas do app'}).getByRole('link',{name:'Finanças',exact:true}).click()
+  await page.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name:'Finanças',exact:true}).click()
   await page.getByRole('button',{name:'Registrar venda'}).click()
   await page.getByLabel('Descrição fictícia').fill('Teste fictício')
   await page.getByLabel('Valor (R$)',{exact:true}).fill('65')
@@ -128,7 +128,7 @@ test('jornada salva objetivo, registra cenário e acompanha crédito simulado',a
   await page.getByRole('link',{name:'Retomar depois'}).click()
   await expect(page.getByRole('heading',{name:'Início',exact:true})).toBeVisible()
   await page.reload()
-  await page.getByRole('navigation',{name:'Áreas do app'}).getByRole('link',{name:'Finanças',exact:true}).click()
+  await page.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name:'Finanças',exact:true}).click()
   await page.getByRole('link',{name:'Separar os gastos da casa',exact:true}).click()
   await expect(page.getByText('Etapa 2 de 8')).toBeVisible()
   await page.getByRole('button',{name:'Concluir etapa'}).click()
