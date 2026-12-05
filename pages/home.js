@@ -1,6 +1,6 @@
 import { today, offset } from '../assets/js/data.js'
 import { summarize, calendarEntries } from '../assets/js/finance.js'
-import { money, esc, action, link, shortDate, title } from '../assets/js/ui.js'
+import { money, esc, action, details, link, shortDate, title } from '../assets/js/ui.js'
 
 export const journey = [
   ['Conferir o caixa','Veja quanto há no negócio e o que ainda falta receber.','financas'],
@@ -18,46 +18,47 @@ export const journeyRoute = step => `${journey[step][2]}?etapa=${step+1}`
 export function home(state, prefs) {
   const {cash}=summarize(state)
   const {goal}=state
-  const progress=goal.cost > 0 ? Math.min(1,goal.available/goal.cost) : 0
-  const [next]=calendarEntries(state,today(),offset(30))
-  const [taskLabel,taskDescription]=journey[state.journey.step]
-  const completed=state.journey.done
+  const date=today()
+  const upcoming=calendarEntries(state,date,offset(30,date))
+  const overdue=upcoming.find(entry=>entry.dueDate<date)
+  const next=overdue ?? upcoming[0]
+  const {step,done}=state.journey
+  const [taskLabel,taskDescription]=journey[step]
 
   return `${title('Início')}
   <div class="home-grid">
-    <div class="home-main">
-      <section class="card goal-card">
-        <h2>Seu objetivo</h2>
-        <h3>${esc(goal.name)}</h3>
-        <progress aria-label="Progresso do objetivo" value="${progress}" max="1"></progress>
-        <p class="goal-progress"><strong>${money(goal.available)}</strong> reservados de ${money(goal.cost)}</p>
-        ${link('Ver planejamento','planejamento','text','arrow')}
-      </section>
-
-      <section class="home-task">
-        <h2>${completed ? 'Jornada concluída' : 'Próxima tarefa'}</h2>
-        ${completed ? '' : `<h3>${taskLabel}</h3>${prefs.simple ? '' : `<p>${taskDescription}</p>`}`}
-        ${completed ? action('Revisar etapas','journey','secondary') : link('Continuar jornada',journeyRoute(state.journey.step),'primary','arrow')}
-      </section>
-    </div>
-
-    <section class="home-summary">
-      <h2>Resumo financeiro</h2>
-      <div class="summary-item">
-        <p>Saldo em caixa do negócio <strong>${money(cash)}</strong></p>
-        <a class="text-action" href="#financas">Ver minhas finanças</a>
-      </div>
-      <div class="summary-item">
-        <p>${next && next.dueDate<today() ? 'Vencimento em atraso' : 'Próximo vencimento'} <strong>${next ? esc(next.label) : 'Sem compromissos nos próximos 30 dias'}</strong></p>
-        ${next ? `<p>${shortDate(next.dueDate)} · ${next.amount > 0 ? 'A receber' : 'A pagar'} · ${money(Math.abs(next.amount))}</p>` : ''}
-        <a class="text-action" href="#planejamento/calendario">Ver calendário</a>
+    <section class="card home-task">
+      ${done ? '<h2>Jornada concluída</h2>' : `
+        <p class="home-task-label">Próxima tarefa</p>
+        <h2>${taskLabel}</h2>
+        ${prefs.simple ? '' : `<p class="home-task-description">${taskDescription}</p>`}`}
+      <div class="home-task-actions">
+        ${done ? action('Revisar etapas','journey','primary') : link('Continuar jornada',journeyRoute(step),'primary','arrow')}
+        ${action('Registrar venda','new-sale','secondary','plus')}
       </div>
     </section>
 
-    <nav class="home-actions" aria-label="Ações rápidas">
-      ${action('Registrar venda','new-sale','text','plus')}
-      ${link('Simular imprevisto','planejamento/cenarios','text')}
-      ${link('Consultar meus direitos','direitos','text')}
-    </nav>
+    <section class="card home-goal">
+      <h2>Seu objetivo</h2>
+      <h3 class="home-goal-name">${esc(goal.name)}</h3>
+      ${goal.cost>0 ? `<progress aria-label="Progresso do objetivo" value="${goal.available}" max="${goal.cost}"></progress>
+      <p class="home-goal-progress"><strong>${money(goal.available)}</strong> guardados de ${money(goal.cost)}</p>` : ''}
+      ${link('Ver objetivo','planejamento/objetivo','text','target')}
+    </section>
+
+    <div class="home-extras">
+      ${overdue ? `<a class="home-overdue" href="#planejamento/calendario">Ver vencimento em atraso</a>` : ''}
+      ${details('Ver caixa e vencimentos',`<dl class="home-summary">
+        <div><dt>Saldo em caixa do negócio</dt><dd>${money(cash)}</dd><dd><a class="text-action" href="#financas">Ver finanças</a></dd></div>
+        <div><dt>${overdue ? 'Vencimento em atraso' : 'Próximo vencimento'}</dt>
+          ${next ? `<dd>${esc(next.label)}</dd><dd>${shortDate(next.dueDate)} · ${next.amount>0 ? 'A receber' : 'A pagar'} · ${money(Math.abs(next.amount))}</dd>` : '<dd>Sem compromissos nos próximos 30 dias</dd>'}
+          <dd><a class="text-action" href="#planejamento/calendario">Ver calendário</a></dd>
+        </div>
+      </dl>`)}
+      <nav class="home-actions" aria-label="Atalhos do início">
+        ${link('Simular imprevisto','planejamento/cenarios','text','chart')}
+        ${link('Consultar meus direitos','direitos','text','shield')}
+      </nav>
+    </div>
   </div>`
 }
