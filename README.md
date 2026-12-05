@@ -29,7 +29,9 @@ Cada tela começa pela decisão ou ação principal. Fontes, fórmulas e ajustes
 
 Em **Aprender**, três missões opcionais permitem praticar a separação de gastos, montar um plano B e comparar formas de pagar. Em **Criar um plano B**, por exemplo, a empreendedora escolhe entre adiar a compra, reduzir um gasto ou usar parte da reserva. A tela mostra o efeito nos dois saldos.
 
-O progresso indica missões concluídas. Dá para repetir e experimentar outra escolha sem alterar os registros do ateliê. A coruja marca o espaço de prática e representa a pausa para observar antes de decidir. Ilustração de OpenClipartVectors, disponibilizada sob CC0 1.0 e convertida para PNG. [Fonte e licença da coruja](https://commons.wikimedia.org/wiki/File:Owl-576542.svg)
+O progresso indica missões concluídas. Dá para repetir e experimentar outra escolha sem alterar os registros do ateliê.
+
+A mascote vem de *A coruja e os pássaros*, fábula atribuída a Esopo. Ao ver o linho recém-plantado, a coruja antecipa a rede que poderia ser feita dele. Nas missões do ateliê, a coruja marca o momento de olhar o que uma escolha de hoje pode mudar nas contas de amanhã. A ilustração é **Purple Owl**, do ClipSafari, em domínio público (CC0). [Texto da fábula](https://en.wikisource.org/wiki/%C3%86sop%27s_Fables_%28V._S._Vernon-Jones%29/The_Owl_and_the_Birds) · [Arte e licença](https://www.clipsafari.com/clips/o270662-purple-owl)
 
 ## Referências próximas
 

@@ -100,6 +100,14 @@ button:disabled{cursor:default;opacity:.65}
 .tabs a{padding-inline:.55rem}
 .stack{display:grid;gap:1.35rem}
 .learning-mascot{object-fit:contain;width:4.25rem;height:4.25rem;flex:none}
+.learning-mascot.is-moving{animation:mascot-wake .9s ease-in-out}
+.mission-result h2{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.mission-result .learning-mascot{width:2.75rem;height:2.75rem}
+@keyframes mascot-wake{
+  26%{transform:translateY(-.15rem) rotate(-7deg)}
+  62%{transform:rotate(5deg)}
+  100%{transform:translateY(0) rotate(0)}
+}
 .learning-nav{margin:-.5rem 0 .75rem}
 .mission-list{list-style:none;padding:0;margin:.75rem 0 0}
 .mission-list li{border-top:1px solid var(--border);padding:.55rem 0}
