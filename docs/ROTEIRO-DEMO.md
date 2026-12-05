@@ -6,7 +6,7 @@ Use o perfil fictício que aparece ao abrir a CredEla. Para começar com os valo
 
 | Tempo | Onde ir | O que mostrar |
 | --- | --- | --- |
-| 0:00–0:30 | Início | Mostre o objetivo, quanto já foi reservado e a primeira tarefa. |
+| 0:00–0:30 | Início | Mostre o objetivo e quanto já foi guardado. |
 | 0:30–1:00 | Finanças → Visão geral → Casa e negócio | Confira o saldo do negócio e quanto a casa precisa retirar dele. |
 | 1:00–1:45 | Planejamento → Simular imprevistos | Compare os saldos com e sem perda de clientes. Abra as reservas só se perguntarem como cobrir a falta de caixa. |
 | 1:45–2:30 | Meu crédito → Comparar formas de pagar | Mostre quanto ainda falta se os recursos se confirmarem. Em **Simular parcelas**, aponte a primeira parcela e o total a pagar. |

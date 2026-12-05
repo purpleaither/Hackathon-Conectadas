@@ -94,7 +94,7 @@ function render({focus=false,keep=false}={}) {
   const focused=keep && document.activeElement
   const activeForm=focused && main.contains(focused) ? focused.closest('form[data-form]') : null
   const controlIndex=activeForm ? [...activeForm.elements].indexOf(focused) : -1
-  const pages={inicio:()=>home(state,prefs),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state,route),aprendizado:()=>learningPage(state,route,prefs),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
+  const pages={inicio:()=>home(state),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state,route),aprendizado:()=>learningPage(state,route,prefs),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
   const activeJourney=inJourney()
   main.innerHTML=pages[current]()+(activeJourney?journeyActions():'')
   const heading=main.querySelector('h1')
