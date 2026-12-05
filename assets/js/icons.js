@@ -9,6 +9,7 @@ const paths = {
   arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>', right:'<path d="m9 5 7 7-7 7"/>',
   plus:'<path d="M12 5v14M5 12h14"/>', check:'<path d="m5 12 4 4L19 6"/>', close:'<path d="m6 6 12 12M18 6 6 18"/>',
   access:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="7" r="1"/><path d="m7.5 10 4.5 1 4.5-1M12 11v3m0 0-2 4m2-4 2 4"/>',
+  calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8m-8 5h1m3 0h1m3 0h.01M8 16h1m3 0h1m3 0h.01"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4m-8 8h2m4 0h2"/>',
   chart:'<path d="M4 4v16h16M8 15l4-4 4 2 4-6"/>',
   book:'<path d="M12 5v15m0-15c-3-2-6-2-9-1v14c3-1 6-1 9 2 3-3 6-3 9-2V4c-3-1-6-1-9 1z"/>',

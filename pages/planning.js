@@ -1,13 +1,18 @@
 import { defaultEvent, eventLabels, offset, today } from '../assets/js/data.js'
 import { calendarEntries, investment, priceModel, project, summarize, VERSION } from '../assets/js/finance.js'
-import { action, check, choose, dateText, details, esc, field, form, money, note, numeric, number, section, stats, table, tabs, title } from '../assets/js/ui.js'
+import { icon } from '../assets/js/icons.js'
+import { action, check, choose, dateText, details, esc, field, form, link, money, note, numeric, number, section, stats, table, title } from '../assets/js/ui.js'
 
-const items=[
-  ['planejamento','Objetivo','Planejamento'],
-  ['planejamento/cenarios','Imprevistos','Simular imprevistos'],
-  ['planejamento/precos','Preços e retorno','Preços e retorno'],
-  ['planejamento/calendario','Calendário','Calendário financeiro'],
-  ['planejamento/contingencia','Plano de ação','Plano para imprevistos']
+const planningGroups=[
+  ['Planejar um investimento',[
+    ['planejamento/objetivo','Meu objetivo','target',goalPage],
+    ['planejamento/precos','Preços e retorno','calculator',pricing]
+  ]],
+  ['Cuidar do caixa',[
+    ['planejamento/calendario','Calendário financeiro','calendar',calendar],
+    ['planejamento/cenarios','Simular imprevistos','chart',scenarios],
+    ['planejamento/contingencia','Plano para imprevistos','shield',contingencies]
+  ]]
 ]
 export const contingency = [
   ['agenda','Revisar vencimentos','Confira no calendário as contas que vencem antes das entradas previstas. Considere pedir novas datas no canal do fornecedor.'],
@@ -18,14 +23,22 @@ export const contingency = [
 ]
 const assumptions = `<p>Partimos dos saldos de hoje e usamos as receitas e despesas pagas neste mês como referência. Somamos contas pendentes e parcelas nas datas previstas. A retirada entra na casa e sai do negócio. Os imprevistos mexem apenas na projeção. As reservas ficam separadas, e a variação nas vendas alterna entre aumento e queda a cada mês.</p><p class="help">Motor determinístico · ${VERSION} · base em ${dateText(today())}</p>`
 export function planning(state,route) {
-  const intro=title(items.find(([id])=>id===route)[2])+tabs(route,items,'Planejamento')
-  if (route.endsWith('/cenarios')) return intro+scenarios(state)
-  if (route.endsWith('/precos')) return intro+pricing(state)
-  if (route.endsWith('/calendario')) return intro+calendar(state)
-  if (route.endsWith('/contingencia')) return intro+contingencies(state)
+  if(route==='planejamento') {
+    return `${title('Planejamento')}<nav class="planning-menu" aria-label="Ferramentas de planejamento">
+      ${planningGroups.map(([name,items])=>section(name,`<ul class="planning-tools">
+        ${items.map(([id,label,symbol])=>`<li><a href="#${id}">
+          <span class="planning-tool-icon">${icon(symbol)}</span><span>${label}</span>${icon('right',16)}
+        </a></li>`).join('')}
+      </ul>`)).join('')}
+    </nav>`
+  }
+  const [,label,,renderPage]=planningGroups.flatMap(([,items])=>items).find(([id])=>id===route)
+  return title(label)+`<nav class="planning-back" aria-label="Planejamento">${link('Voltar ao planejamento','planejamento','text')}</nav>`+renderPage(state)
+}
+function goalPage(state) {
   const goal=state.goal
   const base=summarize(state)
-  return intro+`<div class="stack">${section('Seu objetivo',`
+  return `<div class="stack">${section('Quanto falta para o objetivo?',`
   ${stats([['Já reservado',money(goal.available)],['Falta reservar',money(Math.max(0,goal.cost-goal.available))],['Disponível para investir',money(base.investable)]])}
   ${form('goal',field('Objetivo','name',goal.name)+numeric('Custo estimado (R$)','cost',goal.cost,{min:.01})+
     numeric('Recursos já disponíveis (R$)','available',goal.available)+field('Data desejada','due',goal.due,{type:'date'})+

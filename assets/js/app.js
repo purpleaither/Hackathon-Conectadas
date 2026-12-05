@@ -12,11 +12,11 @@ import { learningPage } from '../../pages/learning.js'
 import { accessFields, glossaryContent, rightsPage, settings } from '../../pages/more.js'
 
 const nav = [
-  ['inicio','Início','home'],['financas','Finanças','wallet'],['planejamento','Planejamento','target'],
-  ['credito','Meu crédito','credit'],['direitos','Meus direitos','shield'],['aprendizado','Aprender','book'],['configuracoes','Configurações','settings']
+  ['inicio','Início','home'],['aprendizado','Missões','book'],['financas','Finanças','wallet'],['planejamento','Planejamento','target'],
+  ['credito','Meu crédito','credit'],['direitos','Meus direitos','shield'],['configuracoes','Configurações','settings']
 ]
 const routes = new Set(nav.map(([id])=>id).concat(
-  ['financas/movimentacoes','financas/casa','financas/conciliacao','planejamento/cenarios','planejamento/precos','planejamento/calendario','planejamento/contingencia','credito/linhas','credito/preparacao','credito/passaporte','credito/dividas','credito/acompanhamento',...missions.map(mission=>`aprendizado/${mission.id}`)]
+  ['financas/movimentacoes','financas/casa','financas/conciliacao','planejamento/objetivo','planejamento/cenarios','planejamento/precos','planejamento/calendario','planejamento/contingencia','credito/linhas','credito/preparacao','credito/passaporte','credito/dividas','credito/acompanhamento',...missions.map(mission=>`aprendizado/${mission.id}`)]
 ))
 const main=document.querySelector('main')
 const sidebar=document.querySelector('#sidebar')
@@ -63,14 +63,31 @@ scheme.addEventListener('change',()=>{preferenceTheme();drawChart()})
 function logo() {
   return '<a href="#inicio" class="brand" aria-label="CredEla, início"><span class="brand-word">CredEla</span><span class="brand-mini" aria-hidden="true">C</span></a>'
 }
-function navLinks() {
-  return `<nav class="side-links" aria-label="Navegação principal">${nav.map(([id,label,symbol])=>`<a href="#${id}" aria-label="${label}" title="${label}" ${route===id?'aria-current="page"':route.startsWith(id+'/')?'aria-current="location"':''}>${icon(symbol)}<span class="nav-text">${label}</span></a>`).join('')}</nav>`
+function missionMenu(label,symbol,compact) {
+  const current=route==='aprendizado' || route.startsWith('aprendizado/')
+  const items=[
+    ['aprendizado','Todas as missões'],
+    ...missions.map(mission=>[`aprendizado/${mission.id}`,mission.title])
+  ]
+  return `<details class="mission-menu${current?' is-current':''}" ${current&&!compact?'open':''}>
+    <summary aria-label="${label}" title="${label}">
+      ${icon(symbol)}<span class="nav-text">${label}</span><span class="mission-menu-caret">${icon('right',16)}</span>
+    </summary>
+    <div class="mission-links">
+      ${items.map(([id,text])=>`<a href="#${id}" ${route===id?'aria-current="page"':''}>${text}</a>`).join('')}
+    </div>
+  </details>`
+}
+function navLinks(compact=false) {
+  return `<nav class="side-links" aria-label="Navegação principal">${nav.map(([id,label,symbol])=>id==='aprendizado'
+    ? missionMenu(label,symbol,compact)
+    : `<a href="#${id}" aria-label="${label}" title="${label}" ${route===id?'aria-current="page"':route.startsWith(id+'/')?'aria-current="location"':''}>${icon(symbol)}<span class="nav-text">${label}</span></a>`).join('')}</nav>`
 }
 function iconButton(symbol,label,id,extra='') {
   return `<button class="icon-button" type="button" aria-label="${label}" title="${label}" data-action="${id}" ${extra}>${icon(symbol,22)}</button>`
 }
 function chrome() {
-  sidebar.innerHTML=`<div class="brand-row">${logo()}${iconButton('collapse',prefs.collapsed?'Expandir menu lateral':'Recolher menu lateral','collapse')}</div>${navLinks()}
+  sidebar.innerHTML=`<div class="brand-row">${logo()}${iconButton('collapse',prefs.collapsed?'Expandir menu lateral':'Recolher menu lateral','collapse')}</div>${navLinks(prefs.collapsed)}
     <div class="side-bottom"><div><button type="button" data-action="glossary" aria-label="Glossário e ajuda">${icon('book')}<span class="nav-text">Glossário e ajuda</span></button>
     <div class="profile"><span class="avatar" aria-hidden="true">AA</span><span class="profile-text"><strong>${esc(state.workspaceName)}</strong><small>Perfil de demonstração</small></span></div></div></div>`
   topbar.innerHTML=`<div class="topbar-left">${iconButton('menu','Abrir menu principal','menu','aria-haspopup="dialog" aria-controls="navigation"').replace('icon-button','icon-button mobile-toggle')}</div>
@@ -524,6 +541,17 @@ window.addEventListener('afterprint',()=>{
 })
 
 document.addEventListener('click',event=>{
+  const compactSummary=event.target.closest('#sidebar .mission-menu > summary')
+  if(compactSummary && prefs.collapsed) {
+    event.preventDefault()
+    prefs.collapsed=false
+    savePrefs()
+    chrome()
+    const menu=sidebar.querySelector('.mission-menu')
+    menu.open=true
+    menu.querySelector('summary').focus()
+    return
+  }
   const element=event.target.closest('[data-action]')
   if(element && handlers[element.dataset.action]) {
     Promise.resolve().then(()=>handlers[element.dataset.action](element.dataset.id,element)).catch(error=>announce(error.message||'Não foi possível concluir.'))
