@@ -99,6 +99,50 @@ button:disabled{cursor:default;opacity:.65}
 .tabs a[aria-current]{border-color:var(--primary);color:var(--primary);background:var(--soft);border-radius:.38rem .38rem 0 0}
 .tabs a{padding-inline:.55rem}
 .stack{display:grid;gap:1.35rem}
+:root{
+  --learning-primary:#125B53;
+  --learning-on-primary:#fff;
+  --learning-soft:#DDEFE9;
+  --learning-surface:#F6FCFA;
+  --learning-border:#B9DAD0;
+  --learning-control:#537E73;
+  --learning-shadow:5px 5px 0 var(--learning-border);
+}
+:root[data-theme=dark]{
+  --learning-primary:#A4E9D7;
+  --learning-on-primary:#112B26;
+  --learning-soft:#24433C;
+  --learning-surface:#1C2E2A;
+  --learning-border:#42635A;
+  --learning-control:#83AD9E;
+}
+:root[data-contrast=true]{
+  --learning-primary:var(--primary);
+  --learning-on-primary:var(--on-primary);
+  --learning-soft:var(--soft);
+  --learning-surface:var(--surface);
+  --learning-border:var(--border);
+  --learning-control:var(--control);
+  --learning-shadow:none;
+}
+.side-links a[href="#aprendizado"]{color:var(--learning-primary)}
+.side-links a[href="#aprendizado"]:is([aria-current],:hover){
+  background:var(--learning-soft);
+  border-color:var(--learning-border);
+  color:var(--learning-primary);
+}
+.side-links a[href="#aprendizado"]:focus-visible{outline-color:var(--learning-primary)}
+main[data-section="aprendizado"]{
+  --primary:var(--learning-primary);
+  --on-primary:var(--learning-on-primary);
+  --soft:var(--learning-soft);
+  --surface:var(--learning-surface);
+  --border:var(--learning-border);
+  --control:var(--learning-control);
+  --shadow:var(--learning-shadow);
+  --green-line:var(--learning-primary);
+}
+main[data-section="aprendizado"] :is(h1,h2){color:var(--primary)}
 .learning-mascot{display:grid;place-items:center;width:4.25rem;height:4.25rem;flex:none;border-radius:50%;background:var(--soft);padding:.45rem}
 .learning-mascot img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
 .mission-result h2{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
