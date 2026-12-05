@@ -1,0 +1,29 @@
+{
+  "name": "conectadas-hackathon",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/finance.test.js",
+    "dev": "node --use-env-proxy --env-file-if-exists=.env server.mjs --dev",
+    "build": "vite build",
+    "start": "node --use-env-proxy --env-file-if-exists=.env server.mjs",
+    "test:e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@tesseract.js-data/por": "^1.0.0",
+    "chart.js": "^4.6.2",
+    "jspdf": "^4.2.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "vite": "^8.4.1"
+  },
+  "engines": {
+    "node": ">=24.5.0"
+  }
+}

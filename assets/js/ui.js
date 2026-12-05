@@ -1,0 +1,27 @@
+import { icon } from './icons.js'
+
+const currency=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'})
+export const money = value => Number.isFinite(value) ? currency.format(value) : '—'
+export const percent = value => new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1}).format(value)
+export const number = value => new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(value)
+export const dateText = date => date ? new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC'}).format(new Date(date+'T12:00:00Z')) : '—'
+export const shortDate = date => new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z')).replace('.','')
+export const esc = (value='') => String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+export const action = (label,id,appearance='secondary',symbol='',data='') => `<button type="button" class="button ${appearance}" data-action="${id}" ${data}>${symbol?icon(symbol,18):''}<span>${label}</span></button>`
+export const link = (label,route,appearance='secondary',symbol='') => `<a class="button ${appearance}" href="#${route}">${symbol?icon(symbol,18):''}<span>${label}</span></a>`
+export const section = (title,body,extra='') => `<section class="card ${extra}"><h2>${title}</h2>${body}</section>`
+export const field = (label,name,value='',options={}) => {
+  const {type='text',min,max,step,hint='',required=true,placeholder='',maxlength=100}=options
+  return `<label class="field"><span>${label}${required?'':' <small>(opcional)</small>'}</span><input name="${name}" type="${type}" value="${esc(value)}" ${required?'required':''} ${min===undefined?'':`min="${min}"`} ${max===undefined?'':`max="${max}"`} ${step===undefined?'':`step="${step}"`} ${type==='text'?`maxlength="${maxlength}"`:''} ${placeholder?`placeholder="${esc(placeholder)}"`:''}>${hint?`<small>${hint}</small>`:''}</label>`
+}
+export const numeric = (label,name,value,options={}) => field(label,name,value,{type:'number',min:0,max:100000000,step:'.01',...options})
+export const choose = (label,name,value,items) => `<label class="field"><span>${label}</span><select name="${name}" required>${Object.entries(items).map(([key,text])=>`<option value="${esc(key)}" ${String(value)===key?'selected':''} ${key===''?'disabled':''}>${esc(text)}</option>`).join('')}</select></label>`
+export const check = (label,name,on) => `<label class="check"><input type="checkbox" name="${name}" ${on?'checked':''}> <span>${label}</span></label>`
+export const form = (id,fields,label='Salvar',extra='') => `<form data-form="${id}" ${extra}><div class="form-grid">${fields}</div><div class="form-actions"><button class="button primary" type="submit">${label}</button></div><p role="alert" class="form-error" hidden></p></form>`
+export const table = (caption,headers,rows) => rows.length ? `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(caption)}"><table><caption>${caption}</caption><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((cell,index)=>index===0?`<th scope="row">${cell}</th>`:`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nenhum registro para exibir.</p>'
+export const details = (label,body,open=false) => `<details ${open?'open':''}><summary>${label}</summary><div class="detail-body">${body}</div></details>`
+export const stats = items => `<dl class="stats">${items.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`
+export const external = (label,url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
+export const note = body => `<p class="note">${icon('info',18)}<span>${body}</span></p>`
+export const title = (name,description='',tools='') => `<div class="page-heading"><div><h1>${name}</h1>${description?`<p>${description}</p>`:''}</div>${tools}</div>`
+export const tabs = (current,items) => `<nav class="tabs" aria-label="Nesta seção">${items.map(([route,label])=>`<a href="#${route}" ${route===current?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`
