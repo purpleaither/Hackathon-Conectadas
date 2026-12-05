@@ -62,17 +62,24 @@ function chrome() {
   sidebar.innerHTML=`<div class="brand-row">${logo()}${iconButton('collapse',prefs.collapsed?'Expandir menu lateral':'Recolher menu lateral','collapse')}</div>${navLinks()}
     <div class="side-bottom"><div><button type="button" data-action="glossary" aria-label="Glossário e ajuda">${icon('book')}<span class="nav-text">Glossário e ajuda</span></button>
     <div class="profile"><span class="avatar" aria-hidden="true">AA</span><span class="profile-text"><strong>${esc(state.workspaceName)}</strong><small>Perfil de demonstração</small></span></div></div></div>`
-  topbar.innerHTML=`<div class="topbar-left">${iconButton('menu','Abrir menu principal','menu','aria-haspopup="dialog" aria-controls="navigation"').replace('icon-button','icon-button mobile-toggle')}<span class="context">Painel da empreendedora</span></div>
+  topbar.innerHTML=`<div class="topbar-left">${iconButton('menu','Abrir menu principal','menu','aria-haspopup="dialog" aria-controls="navigation"').replace('icon-button','icon-button mobile-toggle')}</div>
     <div class="topbar-right"><span class="demo-label">${icon('info',15)} Dados fictícios</span>${iconButton('access','Menu de acessibilidade','access','aria-haspopup="dialog"')}</div>`
   navigation.innerHTML=`<div class="modal-heading">${logo()}${iconButton('close','Fechar menu','close-menu')}</div>${navLinks()}<div class="side-bottom"><button type="button" data-action="glossary">${icon('book')}<span>Glossário e ajuda</span></button></div>`
 }
 function render({focus=false,keep=false}={}) {
   const current=route.split('/')[0]
   const open=keep ? [...main.querySelectorAll('details')].map(el=>el.open) : []
+  const focused=keep && document.activeElement
+  const activeForm=focused && main.contains(focused) ? focused.closest('form[data-form]') : null
+  const controlIndex=activeForm ? [...activeForm.elements].indexOf(focused) : -1
   document.title=`${nav.find(([id])=>id===current)[1]} · CredEla`
   const pages={inicio:()=>home(state,prefs),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
   main.innerHTML=pages[current]()
   if (keep) main.querySelectorAll('details').forEach((el,index)=>{if(open[index]!==undefined) el.open=open[index]})
+  if(controlIndex>=0) {
+    const replacement=main.querySelector(`[data-form="${activeForm.dataset.form}"]`)
+    replacement?.elements[controlIndex]?.focus({preventScroll:true})
+  }
   if(focus) {
     main.focus({preventScroll:true})
     window.scrollTo(0,0)
@@ -111,7 +118,7 @@ modal.addEventListener('close',()=>{
 navigation.addEventListener('close',()=>{if(menuTrigger?.isConnected) menuTrigger.focus()})
 function transactionDialog(row={},id='transaction') {
   show(row.id?'Editar movimentação':'Registrar movimentação fictícia',`
-    <p class="muted">Informe o lançamento e revise o valor antes de confirmar.</p>${form(id,transactionFields(row,Boolean(voiceRecognition)),'Revisar lançamento',row.id?`data-id="${esc(row.id)}"`:'')}
+    ${form(id,transactionFields(row,Boolean(voiceRecognition)),'Revisar lançamento',row.id?`data-id="${esc(row.id)}"`:'')}
     ${row.id?action('Excluir lançamento','delete-transaction','text','',`data-id="${esc(row.id)}"`):''}`)
 }
 function entries(formElement) {
@@ -194,7 +201,7 @@ const handlers = {
     const formElement=element.closest('form')
     const values=entries(formElement)
     const result=suggest(values.description,values.category,state.transactions)
-    if(result) {formElement.elements.scope.value=result;announce('Sugestão preenchida. Confirme a finalidade ao revisar.')}
+    if(result) {formElement.elements.scope.value=result;showMixedShare(formElement.elements.scope);announce('Confira a finalidade sugerida.')}
     else errorAt(formElement,'A finalidade é ambígua. Escolha Casa, Negócio ou Mista.')
   },
   voice:(_,element)=>{
@@ -422,6 +429,17 @@ const forms = {
   access:async values=>{Object.assign(prefs,values);savePrefs();chrome();render({keep:true});if(modal.open)modal.close();announce('Preferências aplicadas.')}
 }
 
+let printDetails=[]
+window.addEventListener('beforeprint',()=>{
+  if(route!=='credito/passaporte') return
+  printDetails=[...main.querySelectorAll('details:not([open])')]
+  printDetails.forEach(item=>{item.open=true})
+})
+window.addEventListener('afterprint',()=>{
+  printDetails.forEach(item=>{item.open=false})
+  printDetails=[]
+})
+
 document.addEventListener('click',event=>{
   const element=event.target.closest('[data-action]')
   if(element && handlers[element.dataset.action]) {
@@ -440,7 +458,14 @@ document.addEventListener('submit',event=>{
   if(box) box.hidden=true
   Promise.resolve().then(()=>forms[element.dataset.form](entries(element),element)).catch(error=>errorAt(element,error.message||'Não foi possível salvar.'))
 })
+function showMixedShare(scopeField) {
+  if(scopeField.value==='mixed') scopeField.form.elements.businessShare.closest('details').open=true
+}
+document.addEventListener('invalid',event=>{
+  for(let panel=event.target.closest('details'); panel; panel=panel.parentElement.closest('details')) panel.open=true
+},true)
 document.addEventListener('change',event=>{
+  if(event.target.name==='scope' && event.target.form?.dataset.form==='transaction') showMixedShare(event.target)
   if (event.target.hasAttribute('data-ocr')) {
     const input=event.target
     const file=input.files[0]

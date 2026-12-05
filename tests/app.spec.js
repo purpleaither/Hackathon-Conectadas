@@ -75,6 +75,7 @@ test('PWA registra offline e sincroniza ao reconectar',async({page,context})=>{
 
 test('OCR local sugere valor e data sem enviar a imagem ao backend',async({page})=>{
   await page.goto('/#financas/conciliacao')
+  await page.getByText('Ler imagem do comprovante',{exact:true}).click()
   const imagePage=await page.context().newPage()
   await imagePage.setContent('<div id="receipt" style="width:620px;padding:32px;font:36px Arial;color:black;background:white">RECIBO FICTICIO<br>VALOR: R$ 480,00<br>DATA: 01/12/2026</div>')
   const buffer=await imagePage.locator('#receipt').screenshot()

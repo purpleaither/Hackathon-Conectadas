@@ -2,6 +2,10 @@
 
 A CredEla é um MVP demonstrativo de planejamento financeiro para mulheres que empreendem. O perfil fictício Ateliê Aurora permite explorar a jornada completa, do registro de uma venda ao acompanhamento de uma operação de crédito simulada.
 
+## Direção visual
+
+Cada tela abre com a ação ou informação que ajuda a dar o próximo passo. Use rótulos curtos e revele fontes, fórmulas e ajustes sob demanda. O roxo do logotipo da CredEla guia ações e navegação, a lavanda apoia a hierarquia e o verde sinaliza progresso ou resultados positivos.
+
 ## Executar
 
 Requer Node.js 24.5 ou posterior e npm.
