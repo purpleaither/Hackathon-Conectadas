@@ -35,3 +35,17 @@ export const external = (label,url) => `<a href="${url}" target="_blank" rel="no
 export const note = body => `<p class="note">${icon('info',18)}<span>${body}</span></p>`
 export const title = (name,description='',tools='') => `<div class="page-heading"><div><h1>${name}</h1>${description?`<p>${description}</p>`:''}</div>${tools}</div>`
 export const tabs = (current,items,label) => `<nav class="tabs" aria-label="${label}">${items.map(([route,label])=>`<a href="#${route}" ${route===current?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`
+
+export function toolPage(state,route,{root,label,back,groups,intro=''}) {
+  if(route===root) {
+    return `${title(label,intro)}<nav class="tool-menu" aria-label="${label}">
+      ${groups.map(([name,items])=>section(name,`<ul class="tool-links">
+        ${items.map(([id,text,symbol])=>`<li><a href="#${id}">
+          <span class="tool-link-icon">${icon(symbol)}</span><span>${text}</span>${icon('right',16)}
+        </a></li>`).join('')}
+      </ul>`)).join('')}
+    </nav>`
+  }
+  const [,heading,,renderPage]=groups.flatMap(([,items])=>items).find(([id])=>id===route)
+  return title(heading)+`<nav class="tool-back" aria-label="${label}">${link(back,root,'text')}</nav>`+renderPage(state)
+}

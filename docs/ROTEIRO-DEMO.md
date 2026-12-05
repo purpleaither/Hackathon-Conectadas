@@ -9,8 +9,8 @@ Use o perfil fictício que aparece ao abrir a CredEla. Para começar com os valo
 | 0:00–0:30 | Início | Mostre o objetivo, quanto já foi reservado e a primeira tarefa. |
 | 0:30–1:00 | Finanças → Visão geral → Casa e negócio | Confira o saldo do negócio e quanto a casa precisa retirar dele. |
 | 1:00–1:45 | Planejamento → Simular imprevistos | Compare os saldos com e sem perda de clientes. Abra as reservas só se perguntarem como cobrir a falta de caixa. |
-| 1:45–2:30 | Meu crédito → Comparar | Mostre quanto ainda falta se os recursos se confirmarem. Em **Simular parcelas**, aponte a primeira parcela e o total a pagar. |
-| 2:30–3:00 | Meu crédito → Documentos e Passaporte | Mostre as pendências e o PDF fictício com o histórico do negócio. |
+| 1:45–2:30 | Meu crédito → Comparar formas de pagar | Mostre quanto ainda falta se os recursos se confirmarem. Em **Simular parcelas**, aponte a primeira parcela e o total a pagar. |
+| 2:30–3:00 | Meu crédito → Preparar documentos → Ver histórico de vendas e pagamentos | Mostre as pendências e o PDF fictício com o histórico do negócio. |
 
 ## Apresentação curta
 

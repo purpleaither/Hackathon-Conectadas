@@ -1,25 +1,23 @@
 import { programs, reviewed } from '../assets/js/catalog.js'
 import { monthDate, alternatives, investment, loanSchedule, passport, project, stress } from '../assets/js/finance.js'
 import { originNames, today, types } from '../assets/js/data.js'
-import { action, check, choose, dateText, details, esc, external, field, form, money, note, number, numeric, percent, section, stats, table, tabs, title } from '../assets/js/ui.js'
+import { action, check, choose, dateText, details, esc, external, field, form, money, note, number, numeric, percent, section, stats, table, toolPage } from '../assets/js/ui.js'
 
-const items=[
-  ['credito','Comparar','Meu crédito'],
-  ['credito/linhas','Simular parcelas','Simular parcelas'],
-  ['credito/preparacao','Documentos','Preparar documentos'],
-  ['credito/passaporte','Passaporte','Passaporte financeiro'],
-  ['credito/dividas','Dívidas','Dívidas registradas'],
-  ['credito/acompanhamento','Acompanhar','Acompanhar empréstimos simulados']
+const creditGroups=[
+  ['Comparar e se preparar',[
+    ['credito/comparar','Comparar formas de pagar','wallet',compare],
+    ['credito/linhas','Simular parcelas','calculator',lines],
+    ['credito/preparacao','Preparar documentos','book',preparation],
+    ['credito/passaporte','Histórico de vendas e pagamentos','bag',passportPage]
+  ]],
+  ['Acompanhar compromissos',[
+    ['credito/dividas','Dívidas registradas','credit',debts],
+    ['credito/acompanhamento','Acompanhar empréstimos simulados','calendar',followup]
+  ]]
 ]
 const choicePrograms=Object.fromEntries(programs.slice(0,3).map(item=>[item.title,item.title]))
 export function creditPage(state,route) {
-  const intro=title(items.find(([id])=>id===route)[2])+tabs(route,items,'Meu crédito')
-  if (route.endsWith('/linhas')) return intro+lines(state)
-  if (route.endsWith('/preparacao')) return intro+preparation(state)
-  if (route.endsWith('/passaporte')) return intro+passportPage(state)
-  if (route.endsWith('/dividas')) return intro+debts(state)
-  if (route.endsWith('/acompanhamento')) return intro+followup(state)
-  return intro+compare(state)
+  return toolPage(state,route,{root:'credito',label:'Meu crédito',back:'Voltar ao meu crédito',groups:creditGroups})
 }
 function compare(state) {
   const result=alternatives(state)
@@ -77,12 +75,12 @@ function preparation(state) {
     <p>${done} de ${toDo.length} tarefas concluídas</p>
     ${toDo.map(([id,label])=>`<div class="list-item"><label class="check"><input type="checkbox" data-task="${id}" ${state.tasks[id]?'checked':''}> <strong>${label}</strong></label></div>`).join('')}
     ${details('Ver orientações e fonte oficial',`<dl>${toDo.map(([,label,reason])=>`<dt><strong>${label}</strong></dt><dd>${reason}</dd>`).join('')}</dl><p class="help">${reviewed} · ${external('Consultar requisitos oficiais',program.url)}</p>`)}`)}
-    <div class="action-row"><a href="#credito/passaporte">Ver histórico no passaporte</a><a href="#planejamento/contingencia">Revisar ações para imprevistos</a></div>
+    <div class="action-row"><a href="#credito/passaporte">Ver histórico de vendas e pagamentos</a><a href="#planejamento/contingencia">Revisar ações para imprevistos</a></div>
   </div>`
 }
 function passportPage(state) {
   const report=passport(state)
-  return `<div class="stack">${section('Histórico do negócio',`
+  return `<div class="stack">${section('Resumo do negócio',`
     ${note('Relatório fictício, sem validade bancária ou fiscal.')}
     ${stats([['Vendas registradas',money(report.total)],['Receita conciliada',percent(report.coverage)],['Pagamentos pontuais',`${report.onTime} de ${report.observed}`]])}
     <div class="action-row no-print">${action('Baixar PDF demonstrativo','pdf','primary')}${action('Imprimir versão HTML','print')}</div>

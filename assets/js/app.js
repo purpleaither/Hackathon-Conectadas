@@ -16,7 +16,7 @@ const nav = [
   ['credito','Meu crédito','credit'],['direitos','Meus direitos','shield'],['configuracoes','Configurações','settings']
 ]
 const routes = new Set(nav.map(([id])=>id).concat(
-  ['financas/movimentacoes','financas/casa','financas/conciliacao','planejamento/objetivo','planejamento/cenarios','planejamento/precos','planejamento/calendario','planejamento/contingencia','credito/linhas','credito/preparacao','credito/passaporte','credito/dividas','credito/acompanhamento',...missions.map(mission=>`aprendizado/${mission.id}`)]
+  ['financas/movimentacoes','financas/casa','financas/conciliacao','planejamento/objetivo','planejamento/cenarios','planejamento/precos','planejamento/calendario','planejamento/contingencia','credito/comparar','credito/linhas','credito/preparacao','credito/passaporte','credito/dividas','credito/acompanhamento','direitos/atendimento','direitos/orientacoes','direitos/beneficio',...missions.map(mission=>`aprendizado/${mission.id}`)]
 ))
 const main=document.querySelector('main')
 const sidebar=document.querySelector('#sidebar')
@@ -63,31 +63,14 @@ scheme.addEventListener('change',()=>{preferenceTheme();drawChart()})
 function logo() {
   return '<a href="#inicio" class="brand" aria-label="CredEla, início"><span class="brand-word">CredEla</span><span class="brand-mini" aria-hidden="true">C</span></a>'
 }
-function missionMenu(label,symbol,compact) {
-  const current=route==='aprendizado' || route.startsWith('aprendizado/')
-  const items=[
-    ['aprendizado','Todas as missões'],
-    ...missions.map(mission=>[`aprendizado/${mission.id}`,mission.title])
-  ]
-  return `<details class="mission-menu${current?' is-current':''}" ${current&&!compact?'open':''}>
-    <summary aria-label="${label}" title="${label}">
-      ${icon(symbol)}<span class="nav-text">${label}</span><span class="mission-menu-caret">${icon('right',16)}</span>
-    </summary>
-    <div class="mission-links">
-      ${items.map(([id,text])=>`<a href="#${id}" ${route===id?'aria-current="page"':''}>${text}</a>`).join('')}
-    </div>
-  </details>`
-}
-function navLinks(compact=false) {
-  return `<nav class="side-links" aria-label="Navegação principal">${nav.map(([id,label,symbol])=>id==='aprendizado'
-    ? missionMenu(label,symbol,compact)
-    : `<a href="#${id}" aria-label="${label}" title="${label}" ${route===id?'aria-current="page"':route.startsWith(id+'/')?'aria-current="location"':''}>${icon(symbol)}<span class="nav-text">${label}</span></a>`).join('')}</nav>`
+function navLinks() {
+  return `<nav class="side-links" aria-label="Navegação principal">${nav.map(([id,label,symbol])=>`<a href="#${id}" aria-label="${label}" title="${label}" ${route===id?'aria-current="page"':route.startsWith(id+'/')?'aria-current="location"':''}>${icon(symbol)}<span class="nav-text">${label}</span></a>`).join('')}</nav>`
 }
 function iconButton(symbol,label,id,extra='') {
   return `<button class="icon-button" type="button" aria-label="${label}" title="${label}" data-action="${id}" ${extra}>${icon(symbol,22)}</button>`
 }
 function chrome() {
-  sidebar.innerHTML=`<div class="brand-row">${logo()}${iconButton('collapse',prefs.collapsed?'Expandir menu lateral':'Recolher menu lateral','collapse')}</div>${navLinks(prefs.collapsed)}
+  sidebar.innerHTML=`<div class="brand-row">${logo()}${iconButton('collapse',prefs.collapsed?'Expandir menu lateral':'Recolher menu lateral','collapse')}</div>${navLinks()}
     <div class="side-bottom"><div><button type="button" data-action="glossary" aria-label="Glossário e ajuda">${icon('book')}<span class="nav-text">Glossário e ajuda</span></button>
     <div class="profile"><span class="avatar" aria-hidden="true">AA</span><span class="profile-text"><strong>${esc(state.workspaceName)}</strong><small>Perfil de demonstração</small></span></div></div></div>`
   topbar.innerHTML=`<div class="topbar-left">${iconButton('menu','Abrir menu principal','menu','aria-haspopup="dialog" aria-controls="navigation"').replace('icon-button','icon-button mobile-toggle')}</div>
@@ -100,7 +83,7 @@ function render({focus=false,keep=false}={}) {
   const focused=keep && document.activeElement
   const activeForm=focused && main.contains(focused) ? focused.closest('form[data-form]') : null
   const controlIndex=activeForm ? [...activeForm.elements].indexOf(focused) : -1
-  const pages={inicio:()=>home(state,prefs),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state),aprendizado:()=>learningPage(state,route,prefs.reduced),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
+  const pages={inicio:()=>home(state,prefs),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state,route),aprendizado:()=>learningPage(state,route,prefs.reduced),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
   main.innerHTML=pages[current]()+(inJourney()?journeyActions():'')
   const heading=main.querySelector('h1')
   document.title=`${heading.textContent} · CredEla`
@@ -376,7 +359,7 @@ const handlers = {
         documentPDF.text(segment,15,y);y+=6
       }
     }
-    line('CredEla - Passaporte financeiro demonstrativo',{bold:true})
+    line('CredEla - Histórico de vendas e pagamentos',{bold:true})
     line('Dados fictícios. Relatório sem validade bancária ou fiscal.')
     line('Emitido em '+dateText(today())+' · Catálogo '+VERSION)
     line('Faturamento registrado: '+money(report.total))
@@ -386,7 +369,7 @@ const handlers = {
     y+=4
     line('Histórico empresarial',{bold:true})
     for (const row of report.rows) line(`${dateText(row.date)} | ${row.category} | ${money(row.amount)} | ${originNames[row.source]} | ${row.evidence?'Conciliado':'Sem evidência'} | Pago: ${dateText(row.paidOn)}`)
-    documentPDF.save('CredEla-passaporte-demonstrativo.pdf')
+    documentPDF.save('CredEla-historico-vendas-pagamentos.pdf')
     announce('PDF demonstrativo gerado.')
   },
   renegotiate:id=>debtDialog(state.debts.find(row=>row.id===id)),
@@ -541,17 +524,6 @@ window.addEventListener('afterprint',()=>{
 })
 
 document.addEventListener('click',event=>{
-  const compactSummary=event.target.closest('#sidebar .mission-menu > summary')
-  if(compactSummary && prefs.collapsed) {
-    event.preventDefault()
-    prefs.collapsed=false
-    savePrefs()
-    chrome()
-    const menu=sidebar.querySelector('.mission-menu')
-    menu.open=true
-    menu.querySelector('summary').focus()
-    return
-  }
   const element=event.target.closest('[data-action]')
   if(element && handlers[element.dataset.action]) {
     Promise.resolve().then(()=>handlers[element.dataset.action](element.dataset.id,element)).catch(error=>announce(error.message||'Não foi possível concluir.'))

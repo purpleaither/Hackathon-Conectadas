@@ -42,7 +42,7 @@ function family(state,summary) {
   return `<div class="stack">
   ${section('Orçamento da casa',stats([['Saldo da casa',money(summary.homeCash)],['Reserva da família',money(profile.familyReserve)],['Retirada necessária do negócio',money(summary.withdrawal)]])+
     details('Ver renda e despesas',stats([['Renda da casa',money(summary.homeIncome)],['Despesas essenciais',money(summary.essential)],['Outras despesas',money(summary.nonEssential)],['Dependência da renda do negócio',percent(summary.homeDependency)]])+
-    '<p class="help">A retirada cobre os gastos da casa que excedem outras rendas. O orçamento familiar fica fora do passaporte.</p>'))}
+    '<p class="help">A retirada cobre os gastos da casa que excedem outras rendas. O histórico de vendas e pagamentos reúne só dados do negócio.</p>'))}
   ${section('Perfil financeiro',details('Editar dados da casa e do negócio',form('family',
     choose('Regime fiscal','regime',profile.regime,{MEI:'MEI',Informal:'Informal',Autônoma:'Autônoma','Outro':'Outro'})+
     choose('Atividade','activity',profile.activity,{'Comércio':'Comércio','Serviços':'Serviços','Mista':'Comércio e serviços'})+

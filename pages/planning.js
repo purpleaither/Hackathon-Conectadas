@@ -1,7 +1,6 @@
 import { defaultEvent, eventLabels, offset, today } from '../assets/js/data.js'
 import { calendarEntries, investment, priceModel, project, summarize, VERSION } from '../assets/js/finance.js'
-import { icon } from '../assets/js/icons.js'
-import { action, check, choose, dateText, details, esc, field, form, link, money, note, numeric, number, section, stats, table, title } from '../assets/js/ui.js'
+import { action, check, choose, dateText, details, esc, field, form, money, note, numeric, number, section, stats, table, toolPage } from '../assets/js/ui.js'
 
 const planningGroups=[
   ['Planejar um investimento',[
@@ -23,17 +22,7 @@ export const contingency = [
 ]
 const assumptions = `<p>Partimos dos saldos de hoje e usamos as receitas e despesas pagas neste mês como referência. Somamos contas pendentes e parcelas nas datas previstas. A retirada entra na casa e sai do negócio. Os imprevistos mexem apenas na projeção. As reservas ficam separadas, e a variação nas vendas alterna entre aumento e queda a cada mês.</p><p class="help">Motor determinístico · ${VERSION} · base em ${dateText(today())}</p>`
 export function planning(state,route) {
-  if(route==='planejamento') {
-    return `${title('Planejamento')}<nav class="planning-menu" aria-label="Ferramentas de planejamento">
-      ${planningGroups.map(([name,items])=>section(name,`<ul class="planning-tools">
-        ${items.map(([id,label,symbol])=>`<li><a href="#${id}">
-          <span class="planning-tool-icon">${icon(symbol)}</span><span>${label}</span>${icon('right',16)}
-        </a></li>`).join('')}
-      </ul>`)).join('')}
-    </nav>`
-  }
-  const [,label,,renderPage]=planningGroups.flatMap(([,items])=>items).find(([id])=>id===route)
-  return title(label)+`<nav class="planning-back" aria-label="Planejamento">${link('Voltar ao planejamento','planejamento','text')}</nav>`+renderPage(state)
+  return toolPage(state,route,{root:'planejamento',label:'Planejamento',back:'Voltar ao planejamento',groups:planningGroups})
 }
 function goalPage(state) {
   const goal=state.goal
@@ -43,7 +32,7 @@ function goalPage(state) {
   ${form('goal',field('Objetivo','name',goal.name)+numeric('Custo estimado (R$)','cost',goal.cost,{min:.01})+
     numeric('Recursos já disponíveis (R$)','available',goal.available)+field('Data desejada','due',goal.due,{type:'date'})+
     field('Resultado esperado','impact',goal.impact,{maxlength:160})+check('Objetivo essencial','essential',goal.essential))}
-  <div class="action-row"><a href="#credito">Comparar formas de financiar o objetivo</a></div>`)}</div>`
+  <div class="action-row"><a href="#credito/comparar">Comparar formas de financiar o objetivo</a></div>`)}</div>`
 }
 function scenarioStats(result) {
   const recovery=result.recovery===null?'Fora do período':result.recovery===0?'Sem queda no fechamento':`Mês ${result.recovery}`

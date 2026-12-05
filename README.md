@@ -41,7 +41,7 @@ O cachorrinho do ateliê acompanha as missões. Toque no cachorrinho para fazer 
 
 ## Estado do projeto
 
-O protótipo usa perfis fictícios, cálculos de simulação e taxas públicas de referência. O passaporte em HTML e PDF é demonstrativo. A jornada de crédito termina em comparação, preparação ou registro simulado. A aprovação e a contratação pertencem à instituição financeira.
+O protótipo usa perfis fictícios, cálculos de simulação e taxas públicas de referência. O histórico de vendas e pagamentos em HTML e PDF é demonstrativo. A jornada de crédito termina em comparação, preparação ou registro simulado. A aprovação e a contratação pertencem à instituição financeira.
 
 O próximo passo é observar empreendedoras usando a demo sem ajuda, do objetivo à comparação de parcelas. Queremos medir onde elas precisam voltar ou pedir explicação e se conseguem distinguir saldo em caixa, saldo projetado e valor disponível para investir. A avaliação manual com leitor de tela e a validação dos adaptadores com credenciais de sandbox seguem pendentes.
 

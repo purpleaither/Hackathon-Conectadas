@@ -1,5 +1,5 @@
 import { missions } from '../assets/js/learning.js'
-import { action, link, section, stats, title } from '../assets/js/ui.js'
+import { action, details, link, section, stats, title } from '../assets/js/ui.js'
 
 function dogCompanion(reduced,happiness,biscuitGiven=false) {
   return `<div class="mascot-companion">
@@ -30,11 +30,11 @@ export function learningPage(state,route,reduced) {
       <p>Conclua missões para ganhar biscoitos. Dê os biscoitos ao cachorro para aumentar a felicidade dele.</p>
       <p class="help">${done} de ${missions.length} missões concluídas</p>
       <progress aria-label="Missões concluídas" value="${done}" max="${missions.length}"></progress>
-      <ul class="mission-list">${missions.map(item=>{
+      ${details('Ver missões',`<ul class="mission-list">${missions.map(item=>{
         const saved=progress[item.id]
         const label=saved?.completed?'Concluída':saved?.choice?'Em andamento':''
         return `<li><div><a href="#aprendizado/${item.id}">${item.title}</a>${label?`<span class="mission-status">${label}</span>`:''}</div><p>${item.skill}</p></li>`
-      }).join('')}</ul>`,'learning-overview')}
+      }).join('')}</ul>`)}`,'learning-overview')}
   </div>`
 }
 function missionPage(mission,saved,mascot) {

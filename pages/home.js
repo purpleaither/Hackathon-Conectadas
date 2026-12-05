@@ -7,7 +7,7 @@ export const journey = [
   ['Separar os gastos da casa','Veja quanto a casa precisa tirar do negócio.','financas/casa'],
   ['Definir um objetivo','Confira o custo e quanto já guardou.','planejamento/objetivo'],
   ['Testar um imprevisto','Veja o que acontece com o saldo se as vendas caírem.','planejamento/cenarios'],
-  ['Comparar como financiar o objetivo','Veja quanto pode cobrir com recursos próprios.','credito'],
+  ['Comparar como financiar o objetivo','Veja quanto pode cobrir com recursos próprios.','credito/comparar'],
   ['Simular parcelas','Confira quanto pagaria por mês e no total.','credito/linhas'],
   ['Revisar documentos','Confira o que já preparou e o que ainda falta.','credito/preparacao'],
   ['Conferir vencimentos','Veja o que está registrado para pagar ou receber.','planejamento/calendario']
