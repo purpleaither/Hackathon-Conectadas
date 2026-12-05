@@ -61,9 +61,15 @@ progress::-moz-progress-bar{background:var(--green-line);border-radius:.3rem}
 .warning{color:var(--warn)}
 .text-action{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;font-size:.84rem;font-weight:650;text-decoration:none}
 .text-action:hover{text-decoration:underline}
-.home-overview{max-width:36rem}
-.home-overview>.card{margin:0;box-shadow:none;background:var(--hero)}
-.overview-goal>h2{margin:0 0 .5rem;font-size:.88rem;font-weight:650;letter-spacing:0;color:var(--primary)}
+.home-overview{max-width:56rem}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem}
+.home-grid>.card{margin:0;box-shadow:none}
+.home-grid>.overview-goal{background:var(--hero)}
+.overview-goal>h2,.home-mission>h2,.home-due>h2{margin:0 0 .5rem;font-size:.88rem;font-weight:650;letter-spacing:0;color:var(--primary)}
+.home-mission>.button{margin-top:.3rem}
+.home-due{grid-column:1/-1}
+.home-due-content{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .75rem}
+.home-due-content p{margin:.25rem 0 0;color:var(--muted);font-size:.88rem}
 .overview-goal>h3{font-size:1.15rem;font-weight:650;line-height:1.35}
 .goal-progress>p{margin:0;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
 .goal-progress strong{color:var(--text)}
@@ -223,7 +229,7 @@ dialog::backdrop{background:#22152e90}
 #navigation .side-links{margin-top:.7rem}
 @media(max-width:67rem){.card{padding:1.1rem}:root{--rail:13.6rem}}
 @media(max-width:54rem){.layout{display:block}.sidebar{display:none}.topbar{min-height:3.75rem}.mobile-toggle{display:inline-grid}}
-@media(max-width:48rem){.learning-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:48rem){.home-grid,.learning-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:38rem){main{padding-top:1.15rem}.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}.two-col,.form-grid{grid-template-columns:minmax(0,1fr)}.page-heading{align-items:flex-start;flex-wrap:wrap;margin-bottom:1rem}.card{margin-right:4px}.topbar-right{margin-left:auto}.board-label{display:none}}
 @media screen and (max-width:42rem){
   .table-scroll{overflow:visible}
