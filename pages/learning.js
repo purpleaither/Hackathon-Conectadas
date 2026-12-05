@@ -14,8 +14,8 @@ export function learningPage(state,route,reduced) {
   const progress=state.learning ?? {}
   if(mission) return missionPage(mission,progress[mission.id] ?? {},mascot)
   const done=missions.filter(item=>progress[item.id]?.completed).length
-  return `${title('Aprender','',mascot)}<div class="stack">
-    ${section('Missões de aprendizagem',`
+  return `${title('<span class="learning-heading">Aprender</span>','',mascot)}<div class="stack">
+    ${section('<span class="learning-heading">Missões de aprendizagem</span>',`
       <p>${done} de ${missions.length} missões concluídas</p>
       <progress aria-label="Missões concluídas" value="${done}" max="${missions.length}"></progress>
       <ul class="mission-list">${missions.map(item=>{
