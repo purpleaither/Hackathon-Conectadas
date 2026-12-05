@@ -1,6 +1,7 @@
 import { today, offset } from '../assets/js/data.js'
 import { summarize, calendarEntries } from '../assets/js/finance.js'
 import { money, esc, action, details, link, shortDate, title } from '../assets/js/ui.js'
+import { goalProgress } from './planning.js'
 
 export const journey = [
   ['Conferir o caixa','Veja quanto há no negócio e o que ainda falta receber.','financas'],
@@ -15,7 +16,7 @@ export const journey = [
 
 export const journeyRoute = step => `${journey[step][2]}?etapa=${step+1}`
 
-export function home(state, prefs) {
+export function home(state, prefs, areas) {
   const {cash}=summarize(state)
   const {goal}=state
   const date=today()
@@ -23,13 +24,14 @@ export function home(state, prefs) {
   const overdue=upcoming.find(entry=>entry.dueDate<date)
   const next=overdue ?? upcoming[0]
   const {step,done}=state.journey
-  const [taskLabel,taskDescription]=journey[step]
+  const [taskLabel,taskDescription,destination]=journey[step]
+  const taskArea=areas.find(([id])=>id===destination.split('/')[0])[1]
 
   return `${title('Início')}
   <div class="home-grid">
     <section class="card home-task">
       ${done ? '<h2>Jornada concluída</h2>' : `
-        <p class="home-task-label">Próxima tarefa</p>
+        <p class="home-task-label">Próxima tarefa em ${taskArea}</p>
         <h2>${taskLabel}</h2>
         ${prefs.simple ? '' : `<p class="home-task-description">${taskDescription}</p>`}`}
       <div class="home-task-actions">
@@ -41,8 +43,7 @@ export function home(state, prefs) {
     <section class="card home-goal">
       <h2>Seu objetivo</h2>
       <h3 class="home-goal-name">${esc(goal.name)}</h3>
-      ${goal.cost>0 ? `<progress aria-label="Progresso do objetivo" value="${goal.available}" max="${goal.cost}"></progress>
-      <p class="home-goal-progress"><strong>${money(goal.available)}</strong> guardados de ${money(goal.cost)}</p>` : ''}
+      ${goalProgress(goal)}
       ${link('Ver objetivo','planejamento/objetivo','text','target')}
     </section>
 
@@ -55,10 +56,11 @@ export function home(state, prefs) {
           <dd><a class="text-action" href="#planejamento/calendario">Ver calendário</a></dd>
         </div>
       </dl>`)}
-      <nav class="home-actions" aria-label="Atalhos do início">
-        ${link('Simular imprevisto','planejamento/cenarios','text','chart')}
-        ${link('Consultar meus direitos','direitos','text','shield')}
-      </nav>
     </div>
+
+    <nav class="home-areas" aria-labelledby="home-areas-heading">
+      <h2 id="home-areas-heading">Áreas do app</h2>
+      <ul>${areas.map(([id,label,symbol])=>`<li>${link(label,id,'text',symbol)}</li>`).join('')}</ul>
+    </nav>
   </div>`
 }

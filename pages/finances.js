@@ -10,7 +10,10 @@ const items=[
 ]
 export function finances(state,route) {
   const heading=items.find(([id])=>id===route)[2]
-  const register=['financas','financas/movimentacoes'].includes(route)?action('Registrar movimentação','new-transaction','primary','plus'):''
+  const register=['financas','financas/movimentacoes'].includes(route)?`<div class="action-row">
+    ${action('Registrar movimentação','new-transaction','primary','plus')}
+    ${action('Registrar venda','new-sale','secondary')}
+  </div>`:''
   const intro=title(heading,'',register)+tabs(route,items,'Finanças')
   const summary=summarize(state)
   if (route.endsWith('/movimentacoes')) return intro+movements(state)

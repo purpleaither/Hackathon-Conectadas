@@ -14,6 +14,7 @@ test('painel e áreas principais sem violações axe detectadas',async({page})=>
 })
 test('registro revisado, importação idempotente e PDF',async({page})=>{
   await page.goto('/')
+  await page.getByRole('navigation',{name:'Áreas do app'}).getByRole('link',{name:'Finanças',exact:true}).click()
   await page.getByRole('button',{name:'Registrar venda'}).click()
   await page.getByLabel('Descrição fictícia').fill('Teste fictício')
   await page.getByLabel('Valor (R$)',{exact:true}).fill('65')
@@ -127,7 +128,8 @@ test('jornada salva objetivo, registra cenário e acompanha crédito simulado',a
   await page.getByRole('link',{name:'Retomar depois'}).click()
   await expect(page.getByRole('heading',{name:'Separar os gastos da casa'})).toBeVisible()
   await page.reload()
-  await page.getByRole('link',{name:'Continuar jornada'}).click()
+  await page.getByRole('navigation',{name:'Áreas do app'}).getByRole('link',{name:'Finanças',exact:true}).click()
+  await page.getByRole('link',{name:'Separar os gastos da casa',exact:true}).click()
   await expect(page.getByText('Etapa 2 de 8')).toBeVisible()
   await page.getByRole('button',{name:'Concluir etapa'}).click()
   await expect(page.getByText('Etapa 3 de 8')).toBeVisible()
@@ -148,6 +150,9 @@ test('jornada salva objetivo, registra cenário e acompanha crédito simulado',a
   await expect(page.getByRole('row',{name:/Crédito fictício 1/})).toContainText('1/12')
   await page.goto('/')
   await expect(page.getByRole('heading',{name:'Ampliar o ateliê fictício'})).toBeVisible()
+  const progress=await page.getByRole('progressbar',{name:'Progresso do objetivo'}).getAttribute('value')
+  await page.getByRole('link',{name:'Ver objetivo',exact:true}).click()
+  await expect(page.getByRole('progressbar',{name:'Progresso do objetivo'})).toHaveAttribute('value',progress)
 })
 
 test('missão opcional permite testar outra resposta e mantém o progresso',async({page})=>{

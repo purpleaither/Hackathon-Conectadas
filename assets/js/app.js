@@ -83,9 +83,13 @@ function render({focus=false,keep=false}={}) {
   const focused=keep && document.activeElement
   const activeForm=focused && main.contains(focused) ? focused.closest('form[data-form]') : null
   const controlIndex=activeForm ? [...activeForm.elements].indexOf(focused) : -1
-  const pages={inicio:()=>home(state,prefs),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state,route),aprendizado:()=>learningPage(state,route,prefs.reduced),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
-  main.innerHTML=pages[current]()+(inJourney()?journeyActions():'')
+  const pages={inicio:()=>home(state,prefs,nav.slice(1)),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state,route),aprendizado:()=>learningPage(state,route,prefs.reduced),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
+  const activeJourney=inJourney()
+  main.innerHTML=pages[current]()+(activeJourney?journeyActions():'')
   const heading=main.querySelector('h1')
+  if(current!=='inicio' && !activeJourney) {
+    heading.closest('.page-heading').insertAdjacentHTML('afterend',journeyEntry())
+  }
   document.title=`${heading.textContent} · CredEla`
   if (keep) main.querySelectorAll('details').forEach((el,index)=>{if(open[index]!==undefined) el.open=open[index]})
   if(controlIndex>=0) {
@@ -161,6 +165,13 @@ function journeyActions() {
   return `<nav class="journey-actions" aria-label="Jornada"><span>Etapa ${step+1} de ${journey.length}</span>
     <div class="action-row">${link('Retomar depois','inicio','text')}${action(last?'Concluir jornada':'Concluir etapa','journey-next','primary','arrow')}</div>
   </nav>`
+}
+function journeyEntry() {
+  const {step,done}=state.journey
+  if(done) return route==='planejamento' ? `<div class="journey-entry no-print">${action('Revisar etapas','journey','text','book')}</div>` : ''
+  const [label,,destination]=journey[step]
+  if(route!==destination && route!==destination.split('/')[0]) return ''
+  return `<div class="journey-entry no-print"><span>Próxima tarefa</span>${link(label,journeyRoute(step),'text','arrow')}</div>`
 }
 function journeyDialog() {
   show('Etapas da jornada',`<ol>${journey.map(([label,,destination])=>`<li><a href="#${destination}" data-close-dialog>${label}</a></li>`).join('')}</ol>`)

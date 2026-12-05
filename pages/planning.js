@@ -24,11 +24,19 @@ const assumptions = `<p>Partimos dos saldos de hoje e usamos as receitas e despe
 export function planning(state,route) {
   return toolPage(state,route,{root:'planejamento',label:'Planejamento',back:'Voltar ao planejamento',groups:planningGroups})
 }
+export function goalProgress(goal) {
+  if(goal.cost<=0) return ''
+  return `<div class="goal-progress">
+    <progress aria-label="Progresso do objetivo" value="${goal.available}" max="${goal.cost}"></progress>
+    <p><strong>${money(goal.available)}</strong> guardados de ${money(goal.cost)}</p>
+  </div>`
+}
 function goalPage(state) {
   const goal=state.goal
   const base=summarize(state)
   return `<div class="stack">${section('Quanto falta para o objetivo?',`
-  ${stats([['Já reservado',money(goal.available)],['Falta reservar',money(Math.max(0,goal.cost-goal.available))],['Disponível para investir',money(base.investable)]])}
+  ${goalProgress(goal)}
+  ${stats([['Falta reservar',money(Math.max(0,goal.cost-goal.available))],['Disponível para investir',money(base.investable)]])}
   ${form('goal',field('Objetivo','name',goal.name)+numeric('Custo estimado (R$)','cost',goal.cost,{min:.01})+
     numeric('Recursos já disponíveis (R$)','available',goal.available)+field('Data desejada','due',goal.due,{type:'date'})+
     field('Resultado esperado','impact',goal.impact,{maxlength:160})+check('Objetivo essencial','essential',goal.essential))}
