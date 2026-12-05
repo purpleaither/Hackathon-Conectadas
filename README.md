@@ -59,6 +59,7 @@ Abra `http://localhost:3000`. Use `npm run dev` para editar com Vite. O modo off
 
 - [Roteiro de demonstração e apresentação](docs/ROTEIRO-DEMO.md)
 - [Especificação de funcionalidades](ESPECIFICACAO.md)
+- [APIs sugeridas para o futuro](docs/APIS-SUGERIDAS-PARA-O-FUTURO.md)
 
 <details>
 <summary>Integrações, armazenamento e testes</summary>
