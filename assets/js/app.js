@@ -39,7 +39,8 @@ let lastAccessAction=''
 const announce=message=>{live.textContent='';requestAnimationFrame(()=>{live.textContent=message})}
 function routeFromHash() {
   const [id]=location.hash.slice(1).split('?')
-  return routes.has(id) ? id : 'inicio'
+  const fallback=location.pathname==='/aprender' ? 'aprendizado' : 'inicio'
+  return routes.has(id) ? id : fallback
 }
 function inJourney() {
   const [,query]=location.hash.split('?')
@@ -188,6 +189,22 @@ async function payment(row,kind) {
   show('Revisar pagamento simulado',`<p>${esc(row.name)} · vencimento em ${dateText(next.date)} · ${money(next.amount)}</p>${form('payment',field('Data de pagamento','date',today(),{type:'date',max:today()}),'Confirmar pagamento',`data-id="${esc(row.id)}" data-kind="${kind}"`)}`)
 }
 
+function focusMissionResult() {
+  const heading=main.querySelector('.mission-result h2')
+  if(heading) {heading.tabIndex=-1;heading.focus()}
+}
+
+function playMascotReaction(companion,reaction,message) {
+  const mascot=companion.querySelector('.learning-mascot')
+  const next=mascot.cloneNode(true)
+  next.classList.remove('is-petted','is-fed')
+  next.classList.add(reaction)
+  mascot.replaceWith(next)
+  const feedback=companion.querySelector('.mascot-feedback')
+  feedback.textContent=message
+  return feedback
+}
+
 let confirmedTransaction
 let pendingPayment
 const handlers = {
@@ -225,8 +242,29 @@ const handlers = {
     saved.completed=true
     try { await store.save() }
     catch(error) { saved.completed=false;button.disabled=false;throw error }
-    go('aprendizado')
-    announce('Missão concluída.')
+    if(button.isConnected) {
+      render({keep:true})
+      focusMissionResult()
+    } else {
+      announce('Missão concluída.')
+    }
+  },
+  'mascot-pet':(_,button)=>{
+    playMascotReaction(button.closest('.mascot-companion'),'is-petted','Carinho recebido!')
+  },
+  'mascot-feed':async(id,button)=>{
+    const saved=state.learning?.[id]
+    if(!saved?.completed || saved.biscuitGiven || route!==`aprendizado/${id}`) return
+    button.disabled=true
+    saved.biscuitGiven=true
+    try { await store.save() }
+    catch(error) { saved.biscuitGiven=false;button.disabled=false;throw error }
+    if(button.isConnected) {
+      render({keep:true})
+      const feedback=playMascotReaction(main.querySelector('.mission-result .mascot-companion'),'is-fed','Biscoito entregue!')
+      feedback.tabIndex=-1
+      feedback.focus()
+    }
   },
   'new-sale':()=>transactionDialog({type:'income',scope:'business',category:'Vendas'}),
   'new-transaction':()=>transactionDialog(),
@@ -366,10 +404,9 @@ const forms = {
     if(!mission || !Object.hasOwn(mission.options,choice)) throw new Error('Escolha uma opção.')
     state.learning ??={}
     const prior=state.learning[mission.id]
-    state.learning[mission.id]={choice,completed:prior?.completed ?? false}
+    state.learning[mission.id]={completed:false,...prior,choice}
     await commit('Resultado atualizado.')
-    const heading=main.querySelector('.mission-result h2')
-    if(heading) {heading.tabIndex=-1;heading.focus()}
+    focusMissionResult()
   },
   transaction:async(values,element)=>{
     const current=state.transactions.find(row=>row.id===element.dataset.id)

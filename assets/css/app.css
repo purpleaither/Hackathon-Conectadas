@@ -1,7 +1,7 @@
 @font-face{font-family:"Cedarville Cursive";src:url("../fonts/cedarville-cursive-regular.woff2") format("woff2");font-weight:400;font-display:swap}
-:root{color-scheme:light;--page-bg:#F7F4FA;--surface:#fff;--text:#292438;--muted:#5E536B;--brand-purple:#674391;--primary:var(--brand-purple);--on-primary:#fff;--positive:#176B52;--warn:#895018;--error:#A3304B;--border:#DCD4E5;--control:#81748F;--soft:#EEE6F6;--sidebar:#FBF8FD;--tint:#F5EFF9;--green:#E7F5EF;--green-line:#328369;--hero:#FCF8FF;--brand-shadow:#B9A0CB;--shadow:5px 5px 0 var(--border);--rail:15.5rem;font:100%/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-:root[data-theme=dark]{color-scheme:dark;--page-bg:#191622;--surface:#252130;--text:#F7F4FA;--muted:#D0C6DC;--primary:#D5B8F2;--on-primary:#241333;--positive:#8DDFC0;--warn:#F5C37F;--error:#FFABB8;--border:#494154;--control:#A69BB5;--soft:#392C48;--sidebar:#231C2E;--tint:#2C2339;--green:#203B34;--green-line:#8DDFC0;--hero:#292236;--brand-shadow:#785B91}
-:root[data-contrast=true]{color-scheme:dark;--page-bg:#000;--surface:#000;--text:#fff;--muted:#fff;--primary:#ff0;--on-primary:#000;--positive:#9fffd1;--warn:#ffd39d;--error:#ffb9c5;--border:#fff;--control:#fff;--soft:#111;--sidebar:#000;--tint:#000;--green:#000;--green-line:#9fffd1;--hero:#000;--shadow:none;--brand-shadow:transparent}
+:root{color-scheme:light;--page-bg:#F7F4FA;--surface:#fff;--text:#292438;--muted:#5E536B;--brand-purple:#674391;--primary:var(--brand-purple);--on-primary:#fff;--positive:#176B52;--warn:#895018;--error:#A3304B;--border:#DCD4E5;--control:#81748F;--soft:#EEE6F6;--sidebar:#FBF8FD;--tint:#F5EFF9;--green:#E7F5EF;--green-line:#328369;--hero:#FCF8FF;--shadow:5px 5px 0 var(--border);--rail:15.5rem;font:100%/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--page-bg:#191622;--surface:#252130;--text:#F7F4FA;--muted:#D0C6DC;--primary:#D5B8F2;--on-primary:#241333;--positive:#8DDFC0;--warn:#F5C37F;--error:#FFABB8;--border:#494154;--control:#A69BB5;--soft:#392C48;--sidebar:#231C2E;--tint:#2C2339;--green:#203B34;--green-line:#8DDFC0;--hero:#292236}
+:root[data-contrast=true]{color-scheme:dark;--page-bg:#000;--surface:#000;--text:#fff;--muted:#fff;--primary:#ff0;--on-primary:#000;--positive:#9fffd1;--warn:#ffd39d;--error:#ffb9c5;--border:#fff;--control:#fff;--soft:#111;--sidebar:#000;--tint:#000;--green:#000;--green-line:#9fffd1;--hero:#000;--shadow:none}
 :root[data-size=large]{font-size:112.5%}
 :root[data-size=larger]{font-size:125%}
 :root[data-collapsed=true]{--rail:5rem}
@@ -26,7 +26,7 @@ main:focus{outline:none}
 .layout{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100dvh}
 .sidebar{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;min-height:100dvh;max-height:100dvh;overflow:auto;background:var(--sidebar);border-right:1px solid var(--border);padding:1.35rem 1.05rem 1rem}
 .brand-row{display:flex;justify-content:space-between;align-items:center;min-height:3rem}
-.brand{font:400 2.3rem/1.25 "Cedarville Cursive",system-ui,sans-serif;display:inline-flex;align-items:center;min-height:2.75rem;padding:0 .3rem;color:var(--primary);text-decoration:none;text-shadow:.081em .081em 0 var(--brand-shadow)}
+.brand{font:400 2.3rem/1.25 "Cedarville Cursive",system-ui,sans-serif;display:inline-flex;align-items:center;min-height:2.75rem;padding:0 .3rem;color:var(--primary);text-decoration:none}
 .brand-mini{display:none}
 .side-links{margin-top:1.65rem;display:grid;gap:.3rem}
 .side-links a,.side-bottom a,.side-bottom button{display:flex;align-items:center;gap:.72rem;min-height:2.85rem;padding:.55rem .72rem;border:1px solid transparent;border-radius:.55rem;text-decoration:none;font-weight:550;color:var(--muted);background:transparent;width:100%;text-align:left}
@@ -102,8 +102,47 @@ button:disabled{cursor:default;opacity:.65}
 .learning-heading{color:var(--primary)}
 .learning-mascot{display:grid;place-items:center;width:4.25rem;height:4.25rem;flex:none;border-radius:50%;background:var(--soft);padding:.45rem}
 .learning-mascot img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
-.mission-result h2{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.mascot-companion{display:flex;align-items:center;gap:.7rem;max-width:100%}
+.mascot-touch{display:block;flex:none;padding:0;border:0;border-radius:50%;background:transparent}
+.mascot-touch:hover .learning-mascot{background:var(--tint)}
+.mascot-meter{min-width:6.5rem;font-size:.82rem}
+.mascot-meter label{display:flex;justify-content:space-between;gap:.5rem;color:var(--muted);font-weight:620}
+.mascot-meter progress{margin:.28rem 0 0}
+.mission-result .mascot-companion{max-width:15rem;margin-bottom:.85rem}
+.mission-result .mascot-meter{flex:1}
 .mission-result .learning-mascot{width:2.85rem;height:2.85rem;padding:.3rem}
+.mascot-feedback{margin:.5rem 0 0}
+.mascot-feedback:empty{margin:0}
+.learning-mascot.is-petted img{animation:mascot-cuddle .65s ease-in-out}
+.learning-mascot.is-fed{position:relative}
+.learning-mascot.is-fed img{animation:mascot-nibble 1s ease-in-out}
+.learning-mascot.is-fed::after{
+  content:"";
+  position:absolute;
+  top:45%;
+  right:-.45rem;
+  width:.85rem;
+  height:.85rem;
+  border:1px solid var(--warn);
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 34%,var(--warn) 10%,transparent 12%),
+    radial-gradient(circle at 67% 61%,var(--warn) 10%,transparent 12%),#EDBD84;
+  opacity:0;
+  animation:mascot-biscuit 1s ease-in-out;
+}
+@keyframes mascot-cuddle{
+  35%{transform:translateY(-.18rem) rotate(-9deg)}
+  70%{transform:rotate(5deg)}
+}
+@keyframes mascot-nibble{
+  55%,75%{transform:translateX(.12rem) rotate(9deg) scaleY(.94)}
+  65%{transform:translateX(.12rem) rotate(9deg)}
+}
+@keyframes mascot-biscuit{
+  15%{opacity:1}
+  52%{opacity:1;transform:translate(-1.3rem,-.1rem) scale(.75)}
+  66%{opacity:0;transform:translate(-1.45rem,-.1rem) scale(.35)}
+}
 .learning-nav{margin:-.5rem 0 .75rem}
 .mission-list{list-style:none;padding:0;margin:.75rem 0 0}
 .mission-list li{border-top:1px solid var(--border);padding:.55rem 0}
@@ -170,7 +209,7 @@ dialog::backdrop{background:#22152e90}
   .table-value .button{max-width:100%}
 }
 @media(max-width:23rem){.topbar{gap:0;padding-inline:.55rem}.demo-label{font-size:.67rem}main{padding-inline:.65rem}}
-@media(forced-colors:active){.card,.brand{box-shadow:none;text-shadow:none}.side-links a[aria-current],.button,.demo-label{border-color:ButtonText}progress{forced-color-adjust:auto}}
+@media(forced-colors:active){.card{box-shadow:none}.side-links a[aria-current],.button,.demo-label{border-color:ButtonText}progress{forced-color-adjust:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 [data-reduced=true] *,[data-reduced=true] *::before,[data-reduced=true] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 @media print{.sidebar,.topbar,.skip,.page-heading .button,.tabs,.journey-actions,.no-print,dialog{display:none!important}.layout{display:block}.card{box-shadow:none;border:0}main{padding:0}body{background:white;color:black}}

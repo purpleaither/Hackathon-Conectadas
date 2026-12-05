@@ -31,7 +31,7 @@ Em **Aprender**, três missões opcionais permitem praticar a separação de gas
 
 O progresso indica missões concluídas. Dá para repetir e experimentar outra escolha sem alterar os registros do ateliê.
 
-O cachorrinho do ateliê acompanha as missões e aparece junto do resultado da escolha. Usamos a animação **Happy Dog**, de Heather Boswell, convertida para WebP com um quadro estático para quem prefere reduzir o movimento. [Animação original](https://lottiefiles.com/free-animation/happy-dog-FAXinTGd66) · [Licença da animação](public/licenca-mascote.txt)
+O cachorrinho do ateliê acompanha as missões. Toque no cachorrinho para fazer carinho. Cada missão concluída rende um biscoito, que pode ser entregue ao voltar à missão. A barra de felicidade sobe a cada biscoito entregue. Usamos a animação **Happy Dog**, de Heather Boswell, convertida para WebP com um quadro estático para quem prefere reduzir o movimento. [Animação original](https://lottiefiles.com/free-animation/happy-dog-FAXinTGd66) · [Licença da animação](public/licenca-mascote.txt)
 
 ## Referências próximas
 

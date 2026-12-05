@@ -1,17 +1,27 @@
 import { missions } from '../assets/js/learning.js'
 import { action, link, section, stats, title } from '../assets/js/ui.js'
 
-function dogMascot(reduced) {
-  return `<picture class="learning-mascot">
-    ${reduced?'':'<source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="/mascote-cachorrinho.webp">'}
-    <img src="/mascote-cachorrinho.png" width="80" height="80" alt="">
-  </picture>`
+function dogCompanion(reduced,happiness,biscuitGiven=false) {
+  return `<div class="mascot-companion">
+    <button type="button" class="mascot-touch" data-action="mascot-pet" aria-label="Fazer carinho no cachorrinho">
+      <picture class="learning-mascot">
+        ${reduced?'':'<source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="/mascote-cachorrinho.webp">'}
+        <img src="/mascote-cachorrinho.png" width="80" height="80" alt="">
+      </picture>
+    </button>
+    <div class="mascot-meter">
+      <label for="mascot-happiness">Felicidade <span aria-hidden="true">${happiness}/${missions.length}</span></label>
+      <progress id="mascot-happiness" value="${happiness}" max="${missions.length}"></progress>
+      <p class="help mascot-feedback" role="status">${biscuitGiven?'Biscoito entregue!':''}</p>
+    </div>
+  </div>`
 }
 
 export function learningPage(state,route,reduced) {
-  const mascot=dogMascot(reduced)
   const mission=missions.find(item=>route===`aprendizado/${item.id}`)
   const progress=state.learning ?? {}
+  const happiness=missions.filter(item=>progress[item.id]?.biscuitGiven).length
+  const mascot=dogCompanion(reduced,happiness,progress[mission?.id]?.biscuitGiven)
   if(mission) return missionPage(mission,progress[mission.id] ?? {},mascot)
   const done=missions.filter(item=>progress[item.id]?.completed).length
   return `${title('<span class="learning-heading">Aprender</span>','',mascot)}<div class="stack">
@@ -40,10 +50,15 @@ function missionPage(mission,saved,mascot) {
         <button class="button ${result?'secondary':'primary'}" type="submit">Ver resultado</button>
         <p role="alert" class="form-error" hidden></p>
       </form>`)}
-    ${result?section(`Resultado da escolha ${mascot}`,`
+    ${result?section(saved.completed?'Missão concluída':'Resultado da escolha',`
+      ${mascot}
       <p><strong>${options[choice]}</strong></p>
       ${stats(result.figures)}
       <p>${result.message}</p>
-      <div class="action-row">${saved.completed?link('Voltar às missões','aprendizado','secondary'):action('Concluir missão','mission-complete','primary','check',`data-id="${id}"`)}</div>`,'mission-result'):''}
+      ${saved.completed && !saved.biscuitGiven?'<p class="help">Você ganhou 1 biscoito.</p>':''}
+      <div class="action-row">${saved.completed?
+        link('Voltar às missões','aprendizado','primary')+
+          (saved.biscuitGiven?'':action('Dar biscoito','mascot-feed','secondary','',`data-id="${id}"`)):
+        action('Concluir missão','mission-complete','primary','check',`data-id="${id}"`)}</div>`,'mission-result'):''}
   </div>`
 }

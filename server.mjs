@@ -125,6 +125,9 @@ async function handler(request,response) {
     response.writeHead(200,{'Content-Type':contentType,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'})
     return response.end(content)
   }
+  if (pathname==='/mascote-corujinha.png') {
+    return response.writeHead(307,{'Location':'/mascote-cachorrinho.png','Cache-Control':'no-store'}).end()
+  }
   if (vite) return vite.middlewares(request,response)
   const file=resolve(root,'.'+decodeURIComponent(pathname))
   if (file!==root && !file.startsWith(root+sep)) return response.writeHead(403).end()
@@ -133,11 +136,14 @@ async function handler(request,response) {
     const assets=Object.values(manifest).flatMap(item=>[item.file,...(item.css || []),...(item.assets || [])])
     return json(response,200,[...new Set(assets.map(item=>'/'+item))])
   }
-  const target = pathname==='/' ? resolve(root,'index.html') : file
+  const page = pathname==='/' || pathname==='/aprender'
+  const target = page ? resolve(root,'index.html') : file
   try {
     const content=await readFile(target)
     const extension=extname(target)
-    response.writeHead(200,{'Content-Type':mime[extension] || 'application/octet-stream','Cache-Control':target.includes(sep+'assets'+sep) ? 'public, max-age=31536000, immutable' : 'no-cache','X-Content-Type-Options':'nosniff'})
+    const cacheControl=page || pathname==='/sw.js' ? 'no-store' :
+      target.includes(sep+'assets'+sep) ? 'public, max-age=31536000, immutable' : 'no-cache'
+    response.writeHead(200,{'Content-Type':mime[extension] || 'application/octet-stream','Cache-Control':cacheControl,'X-Content-Type-Options':'nosniff'})
     response.end(content)
   } catch { response.writeHead(404).end('Página não encontrada') }
 }
