@@ -24,15 +24,17 @@ export function learningPage(state,route,reduced) {
   const mascot=dogCompanion(reduced,happiness,progress[mission?.id]?.biscuitGiven)
   if(mission) return missionPage(mission,progress[mission.id] ?? {},mascot)
   const done=missions.filter(item=>progress[item.id]?.completed).length
-  return `${title('<span class="learning-heading">Aprender</span>','',mascot)}<div class="stack">
+  return `${title('<span class="learning-heading">Aprender</span>')}<div class="stack">
     ${section('<span class="learning-heading">Missões de aprendizagem</span>',`
-      <p>${done} de ${missions.length} missões concluídas</p>
+      ${mascot}
+      <p>Conclua missões para ganhar biscoitos. Dê os biscoitos ao cachorro para aumentar a felicidade dele.</p>
+      <p class="help">${done} de ${missions.length} missões concluídas</p>
       <progress aria-label="Missões concluídas" value="${done}" max="${missions.length}"></progress>
       <ul class="mission-list">${missions.map(item=>{
         const saved=progress[item.id]
         const label=saved?.completed?'Concluída':saved?.choice?'Em andamento':''
         return `<li><div><a href="#aprendizado/${item.id}">${item.title}</a>${label?`<span class="mission-status">${label}</span>`:''}</div><p>${item.skill}</p></li>`
-      }).join('')}</ul>`)}
+      }).join('')}</ul>`,'learning-overview')}
   </div>`
 }
 function missionPage(mission,saved,mascot) {
@@ -55,7 +57,7 @@ function missionPage(mission,saved,mascot) {
       <p><strong>${options[choice]}</strong></p>
       ${stats(result.figures)}
       <p>${result.message}</p>
-      ${saved.completed && !saved.biscuitGiven?'<p class="help">Você ganhou 1 biscoito.</p>':''}
+      ${saved.completed && !saved.biscuitGiven?'<p class="help">Você ganhou 1 biscoito para deixar o cachorro mais feliz.</p>':''}
       <div class="action-row">${saved.completed?
         link('Voltar às missões','aprendizado','primary')+
           (saved.biscuitGiven?'':action('Dar biscoito','mascot-feed','secondary','',`data-id="${id}"`)):

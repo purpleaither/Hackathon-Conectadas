@@ -108,12 +108,14 @@ button:disabled{cursor:default;opacity:.65}
 .mascot-meter{min-width:6.5rem;font-size:.82rem}
 .mascot-meter label{display:flex;justify-content:space-between;gap:.5rem;color:var(--muted);font-weight:620}
 .mascot-meter progress{margin:.28rem 0 0}
+.learning-overview .mascot-companion{max-width:16rem;margin-bottom:.85rem}
+.learning-overview .mascot-meter{flex:1}
 .mission-result .mascot-companion{max-width:15rem;margin-bottom:.85rem}
 .mission-result .mascot-meter{flex:1}
 .mission-result .learning-mascot{width:2.85rem;height:2.85rem;padding:.3rem}
 .mascot-feedback{margin:.5rem 0 0}
 .mascot-feedback:empty{margin:0}
-.learning-mascot.is-petted img{animation:mascot-cuddle .65s ease-in-out}
+.learning-mascot.is-petted img{transform-origin:center bottom;animation:mascot-jump .72s ease-in-out}
 .learning-mascot.is-fed{position:relative}
 .learning-mascot.is-fed img{animation:mascot-nibble 1s ease-in-out}
 .learning-mascot.is-fed::after{
@@ -130,9 +132,13 @@ button:disabled{cursor:default;opacity:.65}
   opacity:0;
   animation:mascot-biscuit 1s ease-in-out;
 }
-@keyframes mascot-cuddle{
-  35%{transform:translateY(-.18rem) rotate(-9deg)}
-  70%{transform:rotate(5deg)}
+@keyframes mascot-jump{
+  0%,100%{transform:none}
+  18%{transform:scale(1.1,.88)}
+  42%{transform:translateY(-1rem) scale(.97,1.05)}
+  54%{transform:translateY(-.9rem)}
+  76%{transform:scale(1.1,.88)}
+  90%{transform:translateY(-.2rem) scale(.98,1.02)}
 }
 @keyframes mascot-nibble{
   55%,75%{transform:translateX(.12rem) rotate(9deg) scaleY(.94)}
