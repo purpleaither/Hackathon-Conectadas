@@ -31,7 +31,7 @@ Em **Aprender**, três missões opcionais permitem praticar a separação de gas
 
 O progresso indica missões concluídas. Dá para repetir e experimentar outra escolha sem alterar os registros do ateliê.
 
-A mascote vem de *A coruja e os pássaros*, fábula atribuída a Esopo. Ao ver o linho recém-plantado, a coruja antecipa a rede que poderia ser feita dele. Nas missões do ateliê, a coruja marca o momento de olhar o que uma escolha de hoje pode mudar nas contas de amanhã. A ilustração é **Purple Owl**, do ClipSafari, em domínio público (CC0). [Texto da fábula](https://en.wikisource.org/wiki/%C3%86sop%27s_Fables_%28V._S._Vernon-Jones%29/The_Owl_and_the_Birds) · [Arte e licença](https://www.clipsafari.com/clips/o270662-purple-owl)
+O cachorrinho do ateliê acompanha as missões e aparece junto do resultado da escolha. Usamos a animação **Happy Dog**, de Heather Boswell, convertida para WebP com um quadro estático para quem prefere reduzir o movimento. [Animação original](https://lottiefiles.com/free-animation/happy-dog-FAXinTGd66) · [Licença da animação](public/licenca-mascote.txt)
 
 ## Referências próximas
 

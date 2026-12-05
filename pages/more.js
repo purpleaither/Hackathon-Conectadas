@@ -14,7 +14,7 @@ export function settings(prefs,syncState,conflict) {
     ${details('Como os dados são guardados','<p>Os registros ficam neste aparelho e sincronizam com o perfil demonstrativo quando há conexão. A área de direitos não guarda relatos.</p>')}
     <div class="action-row">${action('Sincronizar agora','sync')}${action('Limpar meus registros locais','reset')}</div>
     ${conflict?`<div class="action-row">${action('Manter versão deste aparelho','conflict-local')}${action('Usar versão sincronizada','conflict-remote')}</div>`:''}`)}
-  ${section('Sobre a CredEla',details('Ver tecnologia e uso de IA','<p>O Codex apoiou a implementação e os testes. As simulações usam fórmulas. A leitura e a digitação por voz usam os recursos do navegador, quando disponíveis.</p>'))}
+  ${section('Sobre a CredEla',details('Ver tecnologia e uso de IA','<p>O Codex apoiou a implementação e os testes. As simulações usam fórmulas. A leitura e a digitação por voz usam os recursos do navegador, quando disponíveis.</p><p>Happy Dog, de Heather Boswell. <a href="/licenca-mascote.txt">Licença do mascote</a></p>'))}
   </div>`
 }
 export function rightsPage(state) {

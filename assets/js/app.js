@@ -82,7 +82,7 @@ function render({focus=false,keep=false}={}) {
   const focused=keep && document.activeElement
   const activeForm=focused && main.contains(focused) ? focused.closest('form[data-form]') : null
   const controlIndex=activeForm ? [...activeForm.elements].indexOf(focused) : -1
-  const pages={inicio:()=>home(state,prefs),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state),aprendizado:()=>learningPage(state,route),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
+  const pages={inicio:()=>home(state,prefs),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state),aprendizado:()=>learningPage(state,route,prefs.reduced),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
   main.innerHTML=pages[current]()+(inJourney()?journeyActions():'')
   const heading=main.querySelector('h1')
   document.title=`${heading.textContent} · CredEla`

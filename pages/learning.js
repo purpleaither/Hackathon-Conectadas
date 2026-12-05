@@ -1,13 +1,18 @@
 import { missions } from '../assets/js/learning.js'
-import { action, details, external, link, section, stats, title } from '../assets/js/ui.js'
+import { action, link, section, stats, title } from '../assets/js/ui.js'
 
-const mascot='<img class="learning-mascot is-moving" src="/mascote-corujinha.png" width="66" height="76" alt="">'
-const fable='https://en.wikisource.org/wiki/%C3%86sop%27s_Fables_%28V._S._Vernon-Jones%29/The_Owl_and_the_Birds'
+function dogMascot(reduced) {
+  return `<picture class="learning-mascot">
+    ${reduced?'':'<source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="/mascote-cachorrinho.webp">'}
+    <img src="/mascote-cachorrinho.png" width="80" height="80" alt="">
+  </picture>`
+}
 
-export function learningPage(state,route) {
+export function learningPage(state,route,reduced) {
+  const mascot=dogMascot(reduced)
   const mission=missions.find(item=>route===`aprendizado/${item.id}`)
   const progress=state.learning ?? {}
-  if(mission) return missionPage(mission,progress[mission.id] ?? {})
+  if(mission) return missionPage(mission,progress[mission.id] ?? {},mascot)
   const done=missions.filter(item=>progress[item.id]?.completed).length
   return `${title('Aprender','',mascot)}<div class="stack">
     ${section('Missões de aprendizagem',`
@@ -17,11 +22,10 @@ export function learningPage(state,route) {
         const saved=progress[item.id]
         const label=saved?.completed?'Concluída':saved?.choice?'Em andamento':''
         return `<li><div><a href="#aprendizado/${item.id}">${item.title}</a>${label?`<span class="mission-status">${label}</span>`:''}</div><p>${item.skill}</p></li>`
-      }).join('')}</ul>
-      ${details('Por que uma coruja?',`<p>Na fábula <em>A coruja e os pássaros</em>, ela vê o linho recém-plantado e imagina a rede que poderia ser feita dele. Nas missões, você vê o que pode acontecer antes de decidir.</p><p>${external('Ler a fábula (em inglês)',fable)}</p>`)}`)}
+      }).join('')}</ul>`)}
   </div>`
 }
-function missionPage(mission,saved) {
+function missionPage(mission,saved,mascot) {
   const {id,title:label,situation,question,options}=mission
   const choice=Object.hasOwn(options,saved.choice)?saved.choice:''
   const result=choice?mission.result(choice):null

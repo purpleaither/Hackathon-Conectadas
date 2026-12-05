@@ -8,7 +8,7 @@ const vite = dev ? await (await import('vite')).createServer({server:{middleware
 const root = resolve('dist')
 const storage = resolve(process.env.CREDELA_DATA_DIR ?? '.data')
 const revisions = new Map()
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'}
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2'}
 const env = process.env
 const maxBody = 750_000
 const ocrAssets = {
