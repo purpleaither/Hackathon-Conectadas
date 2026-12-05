@@ -2,19 +2,21 @@ import * as store from './store.js'
 import { categories, today, originNames } from './data.js'
 import { icon } from './icons.js'
 import { alternatives, duplicateTransaction, evidenceMatches, loanSchedule, monthDate, passport, project, suggest, VERSION } from './finance.js'
-import { action, dateText, details, esc, field, form, money, note, numeric, stats, table } from './ui.js'
-import { home, journey } from '../../pages/home.js'
+import { action, dateText, details, esc, field, form, link, money, note, numeric, stats, table } from './ui.js'
+import { home, journey, journeyRoute } from '../../pages/home.js'
 import { finances, transactionFields } from '../../pages/finances.js'
 import { planning } from '../../pages/planning.js'
 import { creditPage } from '../../pages/credit.js'
+import { missions } from './learning.js'
+import { learningPage } from '../../pages/learning.js'
 import { accessFields, glossaryContent, rightsPage, settings } from '../../pages/more.js'
 
 const nav = [
   ['inicio','Início','home'],['financas','Finanças','wallet'],['planejamento','Planejamento','target'],
-  ['credito','Meu crédito','credit'],['direitos','Meus direitos','shield'],['configuracoes','Configurações','settings']
+  ['credito','Meu crédito','credit'],['direitos','Meus direitos','shield'],['aprendizado','Aprender','book'],['configuracoes','Configurações','settings']
 ]
 const routes = new Set(nav.map(([id])=>id).concat(
-  ['financas/movimentacoes','financas/casa','financas/conciliacao','planejamento/cenarios','planejamento/precos','planejamento/calendario','planejamento/contingencia','credito/linhas','credito/preparacao','credito/passaporte','credito/dividas','credito/acompanhamento']
+  ['financas/movimentacoes','financas/casa','financas/conciliacao','planejamento/cenarios','planejamento/precos','planejamento/calendario','planejamento/contingencia','credito/linhas','credito/preparacao','credito/passaporte','credito/dividas','credito/acompanhamento',...missions.map(mission=>`aprendizado/${mission.id}`)]
 ))
 const main=document.querySelector('main')
 const sidebar=document.querySelector('#sidebar')
@@ -35,7 +37,15 @@ let menuTrigger
 let lastAccessAction=''
 
 const announce=message=>{live.textContent='';requestAnimationFrame(()=>{live.textContent=message})}
-const routeFromHash=()=>routes.has(location.hash.slice(1))?location.hash.slice(1):'inicio'
+function routeFromHash() {
+  const [id]=location.hash.slice(1).split('?')
+  return routes.has(id) ? id : 'inicio'
+}
+function inJourney() {
+  const [,query]=location.hash.split('?')
+  const {step,done}=state.journey
+  return !done && route===journey[step][2] && new URLSearchParams(query).get('etapa')===String(step+1)
+}
 const go=id=>{location.hash=id}
 function preferenceTheme() {
   const root=document.documentElement
@@ -72,16 +82,18 @@ function render({focus=false,keep=false}={}) {
   const focused=keep && document.activeElement
   const activeForm=focused && main.contains(focused) ? focused.closest('form[data-form]') : null
   const controlIndex=activeForm ? [...activeForm.elements].indexOf(focused) : -1
-  document.title=`${nav.find(([id])=>id===current)[1]} · CredEla`
-  const pages={inicio:()=>home(state,prefs),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
-  main.innerHTML=pages[current]()
+  const pages={inicio:()=>home(state,prefs),financas:()=>finances(state,route),planejamento:()=>planning(state,route),credito:()=>creditPage(state,route),direitos:()=>rightsPage(state),aprendizado:()=>learningPage(state,route),configuracoes:()=>settings(prefs,store.status(),store.getConflict())}
+  main.innerHTML=pages[current]()+(inJourney()?journeyActions():'')
+  const heading=main.querySelector('h1')
+  document.title=`${heading.textContent} · CredEla`
   if (keep) main.querySelectorAll('details').forEach((el,index)=>{if(open[index]!==undefined) el.open=open[index]})
   if(controlIndex>=0) {
     const replacement=main.querySelector(`[data-form="${activeForm.dataset.form}"]`)
     replacement?.elements[controlIndex]?.focus({preventScroll:true})
   }
   if(focus) {
-    main.focus({preventScroll:true})
+    heading.tabIndex=-1
+    heading.focus({preventScroll:true})
     window.scrollTo(0,0)
   }
   void drawChart()
@@ -98,8 +110,8 @@ async function drawChart() {
   const adverse=project(state,{events:state.events})
   const colors=getComputedStyle(document.documentElement)
   chart=new Chart(canvas,{type:'line',data:{labels:base.rows.map((_,i)=>`Mês ${i+1}`),datasets:[
-    {label:'Habitual',data:base.rows.map(x=>x.business),borderColor:colors.getPropertyValue('--positive'),pointRadius:2,borderWidth:2},
-    {label:'Adverso',data:adverse.rows.map(x=>x.business),borderColor:colors.getPropertyValue('--primary'),borderDash:[6,4],pointRadius:2,borderWidth:2}
+    {label:'Sem imprevistos',data:base.rows.map(x=>x.business),borderColor:colors.getPropertyValue('--positive'),pointRadius:2,borderWidth:2},
+    {label:'Com imprevistos',data:adverse.rows.map(x=>x.business),borderColor:colors.getPropertyValue('--primary'),borderDash:[6,4],pointRadius:2,borderWidth:2}
   ]},options:{responsive:true,maintainAspectRatio:false,animation:false,color:colors.getPropertyValue('--text'),plugins:{legend:{labels:{color:colors.getPropertyValue('--text')}}},scales:{x:{ticks:{color:colors.getPropertyValue('--muted')},grid:{display:false}},y:{ticks:{color:colors.getPropertyValue('--muted'),callback:money},grid:{color:colors.getPropertyValue('--border')}}}}})
 }
 
@@ -142,16 +154,15 @@ async function request(url,init) {
   if(!response.ok) throw new Error(result.error || 'Serviço indisponível.')
   return result
 }
-function journeyDialog(review=false) {
-  const step=state.journey.step
-  const item=journey[step]
-  show(review?'Revisar jornada':'Jornada de preparação',`
-    <p class="muted">Etapa ${step+1} de ${journey.length}</p>
-    <progress value="${step+1}" max="${journey.length}" aria-label="Etapa da jornada"></progress>
-    <h3>${item[0]}</h3><p>${item[1]}</p>
-    ${review?`<ol>${journey.map(x=>`<li>${x[0]}</li>`).join('')}</ol>`:`<p><a href="#${item[2]}" data-close-dialog>${item[3]}</a></p>`}
-    <div class="action-row">${step>0?action('Voltar','journey-back'):''}${action('Salvar e retomar depois','close-modal')}
-    ${action(review?'Confirmar jornada':step===7?'Revisar antes de confirmar':'Salvar e continuar',review?'journey-confirm':'journey-next','primary','arrow')}</div>`)
+function journeyActions() {
+  const {step}=state.journey
+  const last=step===journey.length-1
+  return `<nav class="journey-actions" aria-label="Jornada"><span>Etapa ${step+1} de ${journey.length}</span>
+    <div class="action-row">${link('Retomar depois','inicio','text')}${action(last?'Concluir jornada':'Concluir etapa','journey-next','primary','arrow')}</div>
+  </nav>`
+}
+function journeyDialog() {
+  show('Etapas da jornada',`<ol>${journey.map(([label,,destination])=>`<li><a href="#${destination}" data-close-dialog>${label}</a></li>`).join('')}</ol>`)
 }
 function actionDialog(id,label,body,confirmLabel='Confirmar') {
   show(label,`${body}<div class="action-row">${action('Voltar','close-modal')}${action(confirmLabel,id,'primary')}</div>`)
@@ -189,10 +200,34 @@ const handlers = {
   glossary:()=>{if(navigation.open) navigation.close();show('Glossário e ajuda',glossaryContent())},
   speak:()=>{if(!('speechSynthesis' in window)) return announce('Leitura por voz indisponível neste navegador.');speechSynthesis.cancel();const text=new SpeechSynthesisUtterance(main.innerText);text.lang='pt-BR';speechSynthesis.speak(text);announce('Leitura iniciada.')},
   'stop-speech':()=>{window.speechSynthesis?.cancel();announce('Leitura interrompida.')},
-  journey:()=>journeyDialog(state.journey.done),
-  'journey-back':async()=>{state.journey.step=Math.max(0,state.journey.step-1);state.journey.done=false;await store.save();journeyDialog()},
-  'journey-next':async()=>{if(state.journey.step===7) return journeyDialog(true);state.journey.step++;await store.save();journeyDialog()},
-  'journey-confirm':async()=>{state.journey.done=true;await commit('Jornada concluída.')},
+  journey:journeyDialog,
+  'journey-next':async(_,button)=>{
+    if(!inJourney()) return
+    button.disabled=true
+    const previous={...state.journey}
+    const step=previous.step+1
+    const done=step===journey.length
+    state.journey=done?{...previous,done:true}:{step,done:false}
+    try {
+      await store.save()
+    } catch(error) {
+      state.journey=previous
+      button.disabled=false
+      throw error
+    }
+    if(route===journey[previous.step][2] && button.isConnected) go(done?'inicio':journeyRoute(step))
+    announce(done?'Jornada concluída.':'Etapa concluída.')
+  },
+  'mission-complete':async(id,button)=>{
+    const saved=state.learning?.[id]
+    if(!saved?.choice || saved.completed || route!==`aprendizado/${id}`) return
+    button.disabled=true
+    saved.completed=true
+    try { await store.save() }
+    catch(error) { saved.completed=false;button.disabled=false;throw error }
+    go('aprendizado')
+    announce('Missão concluída.')
+  },
   'new-sale':()=>transactionDialog({type:'income',scope:'business',category:'Vendas'}),
   'new-transaction':()=>transactionDialog(),
   'edit-transaction':id=>{const item=state.transactions.find(x=>x.id===id);if(item) transactionDialog(item)},
@@ -325,6 +360,17 @@ const handlers = {
 }
 
 const forms = {
+  mission:async(_,element)=>{
+    const mission=missions.find(item=>item.id===element.dataset.id)
+    const choice=new FormData(element).get('choice')
+    if(!mission || !Object.hasOwn(mission.options,choice)) throw new Error('Escolha uma opção.')
+    state.learning ??={}
+    const prior=state.learning[mission.id]
+    state.learning[mission.id]={choice,completed:prior?.completed ?? false}
+    await commit('Resultado atualizado.')
+    const heading=main.querySelector('.mission-result h2')
+    if(heading) {heading.tabIndex=-1;heading.focus()}
+  },
   transaction:async(values,element)=>{
     const current=state.transactions.find(row=>row.id===element.dataset.id)
     if(!values.description) throw new Error('Informe uma descrição fictícia.')

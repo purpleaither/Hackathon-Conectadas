@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright'
 test('painel e áreas principais sem violações axe detectadas',async({page})=>{
   const failures=[]
   page.on('pageerror',error=>failures.push(error.message))
-  for (const [route,heading] of [['','Início'],['#financas','Finanças'],['#planejamento/cenarios','Planejamento'],['#credito/passaporte','Meu crédito'],['#direitos','Meus direitos'],['#configuracoes','Configurações']]) {
+  for (const [route,heading] of [['','Início'],['#financas','Finanças'],['#planejamento/cenarios','Simular imprevistos'],['#credito/passaporte','Passaporte financeiro'],['#direitos','Meus direitos'],['#configuracoes','Configurações']]) {
     await page.goto('/'+route)
     await expect(page.getByRole('heading',{level:1,name:heading})).toBeVisible()
     const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
@@ -108,11 +108,18 @@ test('sessões isoladas, mutações idempotentes e colisão de revisão',async({
 
 test('jornada salva objetivo, registra cenário e acompanha crédito simulado',async({page})=>{
   await page.goto('/')
-  await page.getByRole('button',{name:'Continuar jornada'}).click()
-  await page.getByRole('button',{name:'Salvar e continuar'}).click()
+  await page.getByRole('link',{name:'Continuar jornada'}).click()
+  await expect(page.getByText('Etapa 1 de 8')).toBeVisible()
+  await page.getByRole('button',{name:'Concluir etapa'}).click()
+  await expect(page.getByRole('heading',{name:'Casa e negócio',exact:true})).toBeVisible()
   await expect(page.getByText('Etapa 2 de 8')).toBeVisible()
-  await page.getByRole('button',{name:'Salvar e retomar depois'}).click()
-  await page.goto('/#planejamento')
+  await page.getByRole('link',{name:'Retomar depois'}).click()
+  await expect(page.getByRole('heading',{name:'Separar os gastos da casa'})).toBeVisible()
+  await page.reload()
+  await page.getByRole('link',{name:'Continuar jornada'}).click()
+  await expect(page.getByText('Etapa 2 de 8')).toBeVisible()
+  await page.getByRole('button',{name:'Concluir etapa'}).click()
+  await expect(page.getByText('Etapa 3 de 8')).toBeVisible()
   await page.getByLabel('Objetivo',{exact:true}).fill('Ampliar o ateliê fictício')
   await page.getByRole('button',{name:'Salvar',exact:true}).click()
   await expect(page.getByRole('status').filter({hasText:'Objetivo atualizado.'})).toBeAttached()
@@ -130,4 +137,24 @@ test('jornada salva objetivo, registra cenário e acompanha crédito simulado',a
   await expect(page.getByRole('row',{name:/Crédito fictício 1/})).toContainText('1/12')
   await page.goto('/')
   await expect(page.getByRole('heading',{name:'Ampliar o ateliê fictício'})).toBeVisible()
+})
+
+test('missão opcional permite testar outra resposta e mantém o progresso',async({page})=>{
+  await page.goto('/#aprendizado')
+  await expect(page.getByText('0 de 3 missões concluídas')).toBeVisible()
+  await page.getByRole('link',{name:'Criar um plano B'}).click()
+  await page.getByLabel('Adiar a compra da máquina').check()
+  await page.getByRole('button',{name:'Ver resultado'}).click()
+  await expect(page.getByRole('heading',{name:'Resultado da escolha'})).toBeFocused()
+  await expect(page.getByText('A casa ainda precisa de R$ 50.',{exact:false})).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Adiar a compra da máquina')).toBeChecked()
+  await page.getByLabel('Usar R$ 150 da reserva da casa').check()
+  await page.getByRole('button',{name:'Ver resultado'}).click()
+  await expect(page.getByText('O negócio ainda precisa de R$ 100.',{exact:false})).toBeVisible()
+  await page.getByRole('button',{name:'Concluir missão'}).click()
+  await expect(page.getByText('1 de 3 missões concluídas')).toBeVisible()
+  await page.getByRole('link',{name:'Criar um plano B'}).click()
+  await expect(page.getByLabel('Usar R$ 150 da reserva da casa')).toBeChecked()
+  await expect(page.getByRole('link',{name:'Voltar às missões'})).toBeVisible()
 })

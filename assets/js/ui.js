@@ -18,10 +18,20 @@ export const numeric = (label,name,value,options={}) => field(label,name,value,{
 export const choose = (label,name,value,items) => `<label class="field"><span>${label}</span><select name="${name}" required>${Object.entries(items).map(([key,text])=>`<option value="${esc(key)}" ${String(value)===key?'selected':''} ${key===''?'disabled':''}>${esc(text)}</option>`).join('')}</select></label>`
 export const check = (label,name,on) => `<label class="check"><input type="checkbox" name="${name}" ${on?'checked':''}> <span>${label}</span></label>`
 export const form = (id,fields,label='Salvar',extra='') => `<form data-form="${id}" ${extra}><div class="form-grid">${fields}</div><div class="form-actions"><button class="button primary" type="submit">${label}</button></div><p role="alert" class="form-error" hidden></p></form>`
-export const table = (caption,headers,rows) => rows.length ? `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(caption)}"><table><caption>${caption}</caption><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((cell,index)=>index===0?`<th scope="row">${cell}</th>`:`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="empty">Nenhum registro para exibir.</p>'
+export function table(caption,headers,rows) {
+  if(!rows.length) return '<p class="empty">Nenhum registro para exibir.</p>'
+  const columns=headers.map(header=>`<th scope="col" role="columnheader">${header}</th>`).join('')
+  const body=rows.map(([label,...cells])=>`<tr role="row">
+    <th scope="row" role="rowheader">${label}</th>
+    ${cells.map((cell,index)=>`<td role="cell"><span class="mobile-cell-label" aria-hidden="true">${headers[index+1]}</span><div class="table-value">${cell}</div></td>`).join('')}
+  </tr>`).join('')
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(caption)}">
+    <table role="table"><caption>${caption}</caption><thead role="rowgroup"><tr role="row">${columns}</tr></thead><tbody role="rowgroup">${body}</tbody></table>
+  </div>`
+}
 export const details = (label,body,open=false) => `<details ${open?'open':''}><summary>${label}</summary><div class="detail-body">${body}</div></details>`
 export const stats = items => `<dl class="stats">${items.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`
 export const external = (label,url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
 export const note = body => `<p class="note">${icon('info',18)}<span>${body}</span></p>`
 export const title = (name,description='',tools='') => `<div class="page-heading"><div><h1>${name}</h1>${description?`<p>${description}</p>`:''}</div>${tools}</div>`
-export const tabs = (current,items) => `<nav class="tabs" aria-label="Nesta seção">${items.map(([route,label])=>`<a href="#${route}" ${route===current?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`
+export const tabs = (current,items,label) => `<nav class="tabs" aria-label="${label}">${items.map(([route,label])=>`<a href="#${route}" ${route===current?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`

@@ -129,8 +129,8 @@ export function investment(plan, payment = 0) {
 }
 export function calendarEntries(state, from, through, extraLoan = [], skipDebt = '') {
   const events = []
-  function add(date, amount, label, scope, status = 'pending') {
-    if (date >= from && date <= through) events.push({date,amount,label,scope,status})
+  function add(date, amount, label, scope, dueDate = date, status = 'pending') {
+    if (date >= from && date <= through) events.push({date,dueDate,amount,label,scope,status})
   }
   for (const row of state.transactions) {
     if (row.status !== 'pending' || row.settlementFor) continue
@@ -141,16 +141,17 @@ export function calendarEntries(state, from, through, extraLoan = [], skipDebt =
     }
     for (const date of dates) for (const side of ['business','home']) {
       const amount = cashMovement(row,side)
-      if (amount) add(date,amount,row.date < from && date === from ? row.description + ' (em atraso)' : row.description,side)
+      if (amount) add(date,amount,row.description,side,date === from && row.date < from ? row.date : date)
     }
   }
   for (const debt of state.debts.filter(item => item.id !== skipDebt)) for (let index=debt.paid; index<debt.remaining; index++) {
-    add([monthDate(debt.due,index),from].sort().at(-1),-debt.installment,debt.name,'business')
+    const dueDate=monthDate(debt.due,index)
+    add([dueDate,from].sort().at(-1),-debt.installment,debt.name,'business',dueDate)
   }
   for (const operation of state.operations) for (const item of operation.installments.slice(operation.paid)) {
-    add([item.date,from].sort().at(-1),-item.amount,operation.name,'business')
+    add([item.date,from].sort().at(-1),-item.amount,operation.name,'business',item.date)
   }
-  for (const item of extraLoan) add(item.date,-item.amount,'Parcela simulada','business')
+  for (const item of extraLoan) add(item.date,-item.amount,'Parcela simulada','business',item.date,'projected')
   return events.sort((a,b) => a.date.localeCompare(b.date))
 }
 const weight = (event, month) => {

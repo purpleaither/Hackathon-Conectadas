@@ -47,6 +47,6 @@ export function seed() {
     goal:{ name:'Comprar uma máquina de costura', cost:3800, available:1450, due:offset(110), impact:'Aumentar a produção e aceitar mais encomendas.', essential:false },
     plan:{...planDefaults}, credit:{...creditDefaults}, events:[{...defaultEvent}], scenarios:[], assumptions:{ horizon:12, seasonality:0, variability:0, benefit:0, benefitMonth:1 },
     debts:[{id:'debt-demo',name:'Parcelamento fictício de equipamento',balance:600,installment:150,rate:0,remaining:4,due:offset(21),paid:0}],
-    operations:[], tasks:{}, actions:{}, journey:{step:0,done:false}, workspaceName:'Ateliê Aurora'
+    operations:[], tasks:{}, actions:{}, learning:{}, journey:{step:0,done:false}, workspaceName:'Ateliê Aurora'
   }
 }

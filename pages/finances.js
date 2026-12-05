@@ -2,10 +2,17 @@ import { categories, scopes, types, originNames, today } from '../assets/js/data
 import { summarize, taxEstimate } from '../assets/js/finance.js'
 import { action, choose, dateText, details, esc, external, field, form, money, numeric, percent, section, stats, table, tabs, title, check } from '../assets/js/ui.js'
 
-const items=[['financas','Visão geral'],['financas/movimentacoes','Movimentações'],['financas/casa','Casa e negócio'],['financas/conciliacao','Conciliação']]
+const items=[
+  ['financas','Visão geral','Finanças'],
+  ['financas/movimentacoes','Movimentações','Movimentações'],
+  ['financas/casa','Casa e negócio','Casa e negócio'],
+  ['financas/conciliacao','Comprovantes','Conferir comprovantes']
+]
 export function finances(state,route) {
+  const heading=items.find(([id])=>id===route)[2]
+  const register=['financas','financas/movimentacoes'].includes(route)?action('Registrar movimentação','new-transaction','primary','plus'):''
+  const intro=title(heading,'',register)+tabs(route,items,'Finanças')
   const summary=summarize(state)
-  const intro=title('Finanças','',action('Registrar movimentação','new-transaction','primary','plus'))+tabs(route,items)
   if (route.endsWith('/movimentacoes')) return intro+movements(state)
   if (route.endsWith('/casa')) return intro+family(state,summary)
   if (route.endsWith('/conciliacao')) return intro+reconciliation(state)
@@ -15,7 +22,7 @@ export function finances(state,route) {
   ${section('Caixa do negócio',stats([['Saldo em caixa',money(summary.cash)],['Disponível para investir',money(summary.investable)],['Lucro do mês (estimado)',money(summary.net)]])+
     details('Ver receitas, custos e reservas',stats([['Faturamento recebido',money(summary.sales)],['Produção e estoque',money(summary.production)],['Lucro bruto',money(summary.gross)],['Margem de contribuição',money(summary.contribution)],['Despesas operacionais',money(summary.operating)],['Tributos pagos',money(summary.taxPaid)],['Reserva do negócio',money(state.family.businessReserve)],['Capital de giro mínimo',money(state.family.minWorking)]])+
     '<p class="help">Para estimar quanto pode investir, descontamos do saldo o capital de giro mínimo e a retirada da casa. O lucro considera as receitas e despesas registradas como pagas no mês.</p>'))}
-  ${section('Contas e recebíveis',stats([['A pagar',money(pending('expense'))],['A receber',money(pending('income'))],['Dívidas',money(state.debts.reduce((sum,row)=>sum+row.balance,0))]])+`<a href="#planejamento/calendario">Ver calendário</a>`)}
+  ${section('Contas a pagar e a receber',stats([['A pagar',money(pending('expense'))],['A receber',money(pending('income'))],['Dívidas',money(state.debts.reduce((sum,row)=>sum+row.balance,0))]])+`<a href="#planejamento/calendario">Ver calendário</a>`)}
   ${section('Tributos',details('Ver estimativas e fontes',stats([['Regime',esc(state.family.regime)],['Faturamento registrado no ano',money(summary.annual)],['Limite anual MEI',money(tax.limit)],['Margem até o limite',money(tax.remaining)],['DAS mensal estimado',money(tax.das)],['IRPF mensal estimado',money(tax.incomeTax)]])+
     '<p class="help">O DAS vence geralmente no dia 20. No ano de abertura, o limite do MEI é proporcional. O IRPF usa a tabela de 2026 e o rendimento informado para o redutor. Na falta desse valor, usa a própria base. Estimativas demonstrativas.</p>'+
     `<p>${external('Portal do Empreendedor','https://www.gov.br/empresas-e-negocios/pt-br/empreendedor')} · ${external('Tabela do IRPF','https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026')}</p>`))}
@@ -54,10 +61,10 @@ function family(state,summary) {
 }
 function reconciliation(state) {
   return `<div class="stack">
-  ${section('Conciliar comprovante fictício',`${details('Ler imagem do comprovante',`<label class="field"><span>Selecionar imagem fictícia</span><input id="receipt-file" type="file" accept="image/png,image/jpeg,image/webp" data-ocr><small>A imagem é processada no navegador e descartada.</small></label>
+  ${section('Vincular a um registro fictício',`${details('Ler imagem do comprovante',`<label class="field"><span>Selecionar imagem fictícia</span><input id="receipt-file" type="file" accept="image/png,image/jpeg,image/webp" data-ocr><small>A imagem é processada no navegador e descartada.</small></label>
   <p id="ocr-status" class="help" role="status"></p>`)}
-  ${form('find-evidence',numeric('Valor do comprovante (R$)','amount','',{min:.01})+field('Data do pagamento','date',today(),{type:'date'})+field('Referência do lançamento','reference','',{required:false})+field('Identificador do comprovante','evidence','',{placeholder:'REC-FIC-001'}),'Buscar correspondências')}`)}
-  ${section('Evidências',details('Ver histórico de conciliação',table('Evidências dos registros',['Movimentação','Valor','Evidência','Origem','Pagamento'],state.transactions.map(row=>[esc(row.description),money(row.amount),row.settlementFor ? 'Pagamento associado' : row.evidence ? esc(row.evidence) : 'Pendente de confirmação',originNames[row.source],dateText(row.paidOn)]))))}
+  ${form('find-evidence',numeric('Valor do comprovante (R$)','amount','',{min:.01})+field('Data do pagamento','date',today(),{type:'date'})+field('Referência do lançamento','reference','',{required:false})+field('Identificador do comprovante','evidence','',{placeholder:'REC-FIC-001'}),'Buscar registros')}`)}
+  ${section('Evidências',details('Ver comprovantes vinculados',table('Evidências dos registros',['Movimentação','Valor','Evidência','Origem','Pagamento'],state.transactions.map(row=>[esc(row.description),money(row.amount),row.settlementFor ? 'Pagamento associado' : row.evidence ? esc(row.evidence) : 'Pendente de confirmação',originNames[row.source],dateText(row.paidOn)]))))}
   </div>`
 }
 export function transactionFields(row={}, voice=false) {

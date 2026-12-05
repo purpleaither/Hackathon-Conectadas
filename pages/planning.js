@@ -1,8 +1,14 @@
-import { defaultEvent, eventLabels, today } from '../assets/js/data.js'
-import { investment, priceModel, project, summarize, VERSION } from '../assets/js/finance.js'
+import { defaultEvent, eventLabels, offset, today } from '../assets/js/data.js'
+import { calendarEntries, investment, priceModel, project, summarize, VERSION } from '../assets/js/finance.js'
 import { action, check, choose, dateText, details, esc, field, form, money, note, numeric, number, section, stats, table, tabs, title } from '../assets/js/ui.js'
 
-const items=[['planejamento','Objetivo'],['planejamento/cenarios','Imprevistos'],['planejamento/precos','Preços e retorno'],['planejamento/calendario','Calendário'],['planejamento/contingencia','Plano de ação']]
+const items=[
+  ['planejamento','Objetivo','Planejamento'],
+  ['planejamento/cenarios','Imprevistos','Simular imprevistos'],
+  ['planejamento/precos','Preços e retorno','Preços e retorno'],
+  ['planejamento/calendario','Calendário','Calendário financeiro'],
+  ['planejamento/contingencia','Plano de ação','Plano para imprevistos']
+]
 export const contingency = [
   ['agenda','Revisar vencimentos','Confira no calendário as contas que vencem antes das entradas previstas. Considere pedir novas datas no canal do fornecedor.'],
   ['reserva','Definir quanto usar das reservas','Compare a falta de dinheiro de cada caixa com a reserva correspondente. Preserve o mínimo necessário de capital de giro.'],
@@ -10,9 +16,9 @@ export const contingency = [
   ['direitos','Conferir proteções aplicáveis','Consulte informações públicas e teste um recebimento hipotético quando fizer sentido.'],
   ['meta','Revisar prazo e etapas do objetivo','Compare reduzir o investimento inicial com aguardar novos recursos.']
 ]
-const assumptions = `<p>O gêmeo usa dois caixas. Parte dos saldos de hoje, repete os totais recebidos e pagos no mês como referência e adiciona os vencimentos pendentes, dívidas e parcelas por data. A retirada planejada sai do negócio e entra na casa uma vez. Os cenários ajustam volumes, custos e datas sem escrever no histórico. Reservas informadas ficam separadas; o consumo indicado mede quanto seria necessário para cobrir a falta. Variabilidade alterna sinal por mês. Os resultados dependem dos lançamentos e das hipóteses.</p><p class="help">Motor determinístico · ${VERSION} · base em ${dateText(today())}</p>`
+const assumptions = `<p>Partimos dos saldos de hoje e usamos as receitas e despesas pagas neste mês como referência. Somamos contas pendentes e parcelas nas datas previstas. A retirada entra na casa e sai do negócio. Os imprevistos mexem apenas na projeção. As reservas ficam separadas, e a variação nas vendas alterna entre aumento e queda a cada mês.</p><p class="help">Motor determinístico · ${VERSION} · base em ${dateText(today())}</p>`
 export function planning(state,route) {
-  const intro=title('Planejamento')+tabs(route,items)
+  const intro=title(items.find(([id])=>id===route)[2])+tabs(route,items,'Planejamento')
   if (route.endsWith('/cenarios')) return intro+scenarios(state)
   if (route.endsWith('/precos')) return intro+pricing(state)
   if (route.endsWith('/calendario')) return intro+calendar(state)
@@ -24,7 +30,7 @@ export function planning(state,route) {
   ${form('goal',field('Objetivo','name',goal.name)+numeric('Custo estimado (R$)','cost',goal.cost,{min:.01})+
     numeric('Recursos já disponíveis (R$)','available',goal.available)+field('Data desejada','due',goal.due,{type:'date'})+
     field('Resultado esperado','impact',goal.impact,{maxlength:160})+check('Objetivo essencial','essential',goal.essential))}
-  <div class="action-row"><a href="#planejamento/cenarios">Simular imprevistos</a><a href="#credito">Ver opções de financiamento</a></div>`)}</div>`
+  <div class="action-row"><a href="#credito">Comparar formas de financiar o objetivo</a></div>`)}</div>`
 }
 function scenarioStats(result) {
   const recovery=result.recovery===null?'Fora do período':result.recovery===0?'Sem queda no fechamento':`Mês ${result.recovery}`
@@ -37,11 +43,6 @@ function scenarios(state) {
   const benefit=project(state,{events:state.events,benefit:true})
   const a=state.assumptions
   return `<div class="stack">
-  ${section('Cenário habitual e adverso',`
-  ${scenarioStats(adverse)}
-  <div class="chart-wrap"><canvas id="cash-chart" aria-hidden="true"></canvas></div>
-  ${details('Ver os dados do gráfico',table('Saldos projetados ao fim de cada período',['Período','Negócio habitual','Negócio adverso','Casa habitual','Casa adversa','Casa com benefício'],base.rows.map((row,index)=>[`Mês ${index+1} · ${dateText(row.date)}`,money(row.business),money(adverse.rows[index].business),money(row.home),money(adverse.rows[index].home),money(benefit.rows[index].home)])))}
-  ${details('Como projetamos os saldos',assumptions)}`)}
   ${section('Imprevistos combinados',`
     ${table('Imprevistos ativos',['Evento','Intensidade','Início','Duração','Recuperação','Ação'],state.events.map((event,index)=>[eventLabels[event.kind],number(event.amount),`Mês ${event.start}`,`${event.duration} mês(es)`,`${event.recovery} mês(es)`,action('Remover','remove-event','text','',`data-id="${index}" aria-label="Remover ${eventLabels[event.kind]}"`)]))}
     ${details('Adicionar imprevisto',form('event',choose('Tipo de imprevisto','kind',defaultEvent.kind,eventLabels)+numeric('Intensidade','amount',25,{hint:'Use % para quedas e aumentos, dias para pausas e atrasos, ou R$ para despesas pontuais.'})+
@@ -49,6 +50,12 @@ function scenarios(state) {
     <div class="action-row">${action('Restaurar cenário-base','reset-events')}${action('Salvar comparação','save-scenario')}</div>
     ${details('Comparações salvas',table('Cópias de cenários e resultados',['Data e hora','Eventos','Saldo mínimo do negócio','Meses com déficit','Premissas'],state.scenarios.map(s=>[esc(s.date),s.events.length,money(s.minimum),s.deficits,details('Mostrar snapshot',`<p>Motor ${esc(s.version)} · ${s.assumptions.horizon} meses</p><ul>${s.events.map(e=>`<li>${eventLabels[e.kind]} · ${e.amount} · início ${e.start}, duração ${e.duration}, recuperação ${e.recovery}</li>`).join('')}</ul>`)])))}
   `)}
+  ${section('Resultado da simulação',`
+  ${scenarioStats(adverse)}
+  <div class="chart-wrap"><canvas id="cash-chart" aria-hidden="true"></canvas></div>
+  ${details('Ver os dados do gráfico',table('Saldos projetados ao fim de cada período',['Período','Negócio sem imprevistos','Negócio com imprevistos','Casa sem imprevistos','Casa com imprevistos','Casa com benefício'],base.rows.map((row,index)=>[`Mês ${index+1} · ${dateText(row.date)}`,money(row.business),money(adverse.rows[index].business),money(row.home),money(adverse.rows[index].home),money(benefit.rows[index].home)])))}
+  ${details('Como projetamos os saldos',assumptions)}
+  <a href="#planejamento/contingencia">Escolher ações para imprevistos</a>`)}
   ${section('Ajustes da projeção',details('Editar horizonte, sazonalidade e benefício',form('assumptions',numeric('Horizonte em meses','horizon',a.horizon,{min:1,max:60,step:1})+
     numeric('Ajuste sazonal das vendas (%)','seasonality',a.seasonality,{min:-100,max:200})+numeric('Variabilidade mensal (%)','variability',a.variability,{max:100})+
     numeric('Benefício hipotético (R$)','benefit',a.benefit)+numeric('Mês do recebimento hipotético','benefitMonth',a.benefitMonth,{min:1,max:60,step:1}),'Atualizar projeções')+
@@ -70,17 +77,27 @@ function pricing(state) {
   </div>`
 }
 function calendar(state) {
+  const from=today()
+  const upcoming=calendarEntries(state,from,offset(30,from))
   const result=project(state,{events:state.events})
   const entries=result.rows.flatMap(row=>row.entries)
-  return `<div class="stack">${section('Vencimentos e projeções',`
-  ${note(result.deficits?`${result.deficits} mês(es) com saldo negativo na projeção.`:'Sem falta de caixa no cenário atual.')}
-  ${table('Compromissos e saldos projetados por data',['Data','Compromisso','Caixa','Valor','Saldo do negócio','Saldo da casa'],entries.slice(0,12).map(calendarRow))}
-  ${entries.length>12?details('Ver o restante do horizonte',table('Continuação da projeção',['Data','Compromisso','Caixa','Valor','Saldo do negócio','Saldo da casa'],entries.slice(12).map(calendarRow))):''}
-  ${details('Premissas da previsão',assumptions)}
-  `)}</div>`
+  const headers=['Data','Entrada ou saída','Origem','Valor','Saldo do negócio','Saldo da casa']
+  return `<div class="stack">
+  ${section('Vencimentos em aberto','<p class="help">Em atraso ou nos próximos 30 dias.</p>'+(upcoming.length ?
+    table('Vencimentos registrados',['Vencimento','Compromisso','Caixa','Valor'],upcoming.map(item=>[
+      `${dateText(item.dueDate)}${item.dueDate<from?' · em atraso':''}`,esc(item.label),item.scope==='home'?'Casa':'Negócio',`${money(Math.abs(item.amount))} · ${item.amount>0?'A receber':'A pagar'}`
+    ])) : '<p class="empty">Sem vencimentos registrados nesse período.</p>'))}
+  ${section('Saldos projetados',`
+    ${note(result.deficits?`${result.deficits} mês(es) com saldo negativo na projeção.`:'Sem falta de caixa no cenário atual.')}
+    ${details('Ver próximos saldos estimados',table('Primeiras datas da projeção',headers,entries.slice(0,12).map(calendarRow)))}
+    ${entries.length>12?details('Ver datas seguintes',table('Continuação da projeção',headers,entries.slice(12).map(calendarRow))):''}
+    ${details('Como estimamos os saldos',assumptions)}
+    <a href="#planejamento/cenarios">Editar imprevistos da projeção</a>
+  `)}
+  </div>`
 }
 function calendarRow(item) {
-  return [dateText(item.date),esc(item.label),{home:'Casa',business:'Negócio',transfer:'Transferência'}[item.scope],money(item.amount),
+  return [dateText(item.date),esc(item.label),item.status==='pending'?'Registro':'Estimativa',money(item.amount),
     `<span class="${item.business<0?'warning':''}">${money(item.business)}${item.business<0?' · déficit':''}</span>`,
     `<span class="${item.home<0?'warning':''}">${money(item.home)}${item.home<0?' · déficit':''}</span>`]
 }

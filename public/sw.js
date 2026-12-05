@@ -1,5 +1,5 @@
 const cacheName = 'credela-v1'
-const shell = ['/', '/icon.svg','/icon-192.png','/icon-512.png','/manifest.webmanifest']
+const shell = ['/', '/icon.svg','/icon-192.png','/icon-512.png','/mascote-corujinha.png','/manifest.webmanifest']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const response=await fetch('/offline-assets.json',{cache:'no-store'})
   if (!response.ok) throw new Error('Lista de arquivos indisponível.')

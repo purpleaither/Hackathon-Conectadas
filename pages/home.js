@@ -3,15 +3,17 @@ import { summarize, calendarEntries } from '../assets/js/finance.js'
 import { money, esc, action, link, shortDate, title } from '../assets/js/ui.js'
 
 export const journey = [
-  ['Entender minha situação financeira','Veja o que entrou, o que saiu e o saldo atual.','financas','Ver minhas finanças','wallet'],
-  ['Separar gastos da casa e do negócio','Confirme quais despesas entram em cada orçamento.','financas/casa','Ver orçamento da casa','home'],
-  ['Planejar meu próximo investimento','Revise o valor do objetivo e quanto já está reservado.','planejamento','Revisar meu objetivo','target'],
-  ['Simular um imprevisto','Teste como uma queda de vendas pode mudar o caixa.','planejamento/cenarios','Abrir simulador','chart'],
-  ['Comparar caminhos com e sem empréstimo','Calcule quanto falta após usar recursos próprios e outras estratégias.','credito','Comparar alternativas','credit'],
-  ['Consultar crédito e garantias','Confira requisitos, prazos e condições das modalidades.','credito/linhas','Consultar condições','shield'],
-  ['Preparar documentos e evidências','Confira as tarefas e revise o passaporte demonstrativo.','credito/preparacao','Ver tarefas','book'],
-  ['Acompanhar o plano e os compromissos','Revise o calendário e escolha ações para imprevistos.','planejamento/calendario','Ver calendário','calendar']
+  ['Conferir o caixa','Veja quanto há no negócio e o que ainda falta receber.','financas'],
+  ['Separar os gastos da casa','Veja quanto a casa precisa tirar do negócio.','financas/casa'],
+  ['Definir um objetivo','Confira o custo e quanto já guardou.','planejamento'],
+  ['Testar um imprevisto','Veja o que acontece com o saldo se as vendas caírem.','planejamento/cenarios'],
+  ['Comparar como financiar o objetivo','Veja quanto pode cobrir com recursos próprios.','credito'],
+  ['Simular parcelas','Confira quanto pagaria por mês e no total.','credito/linhas'],
+  ['Revisar documentos','Confira o que já preparou e o que ainda falta.','credito/preparacao'],
+  ['Conferir vencimentos','Veja o que está registrado para pagar ou receber.','planejamento/calendario']
 ]
+
+export const journeyRoute = step => `${journey[step][2]}?etapa=${step+1}`
 
 export function home(state, prefs) {
   const {cash}=summarize(state)
@@ -34,8 +36,8 @@ export function home(state, prefs) {
 
       <section class="home-task">
         <h2>${completed ? 'Jornada concluída' : 'Próxima tarefa'}</h2>
-        ${completed ? '' : `<h3>${taskLabel}</h3><p>${prefs.simple ? journey[state.journey.step][3] : taskDescription}</p>`}
-        ${action(completed ? 'Revisar jornada' : 'Continuar jornada','journey','primary','arrow')}
+        ${completed ? '' : `<h3>${taskLabel}</h3>${prefs.simple ? '' : `<p>${taskDescription}</p>`}`}
+        ${completed ? action('Revisar etapas','journey','secondary') : link('Continuar jornada',journeyRoute(state.journey.step),'primary','arrow')}
       </section>
     </div>
 
@@ -46,8 +48,8 @@ export function home(state, prefs) {
         <a class="text-action" href="#financas">Ver minhas finanças</a>
       </div>
       <div class="summary-item">
-        <p>Próximo vencimento <strong>${next ? esc(next.label) : 'Sem compromissos nos próximos 30 dias'}</strong></p>
-        ${next ? `<p>${shortDate(next.date)} · ${next.amount > 0 ? 'A receber' : 'A pagar'} · ${money(Math.abs(next.amount))}</p>` : ''}
+        <p>${next && next.dueDate<today() ? 'Vencimento em atraso' : 'Próximo vencimento'} <strong>${next ? esc(next.label) : 'Sem compromissos nos próximos 30 dias'}</strong></p>
+        ${next ? `<p>${shortDate(next.dueDate)} · ${next.amount > 0 ? 'A receber' : 'A pagar'} · ${money(Math.abs(next.amount))}</p>` : ''}
         <a class="text-action" href="#planejamento/calendario">Ver calendário</a>
       </div>
     </section>
